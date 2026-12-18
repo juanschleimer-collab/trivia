@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trivia 10 a 15</title>
+<meta name="claude:search" content="Juego de trivia para chicos de 10 a 15 años con rondas de 10 preguntas, incluida una categoría de matemática con cuentas y porcentajes,, mezclando multiple choice y verdadero o falso. Tiene banderas, mapas con el país marcado, capitales, historia, personajes, ciencia, geografía y cultura. Se instala en la pantalla de inicio y funciona sin conexión, al estilo de un juego de preguntas de televisión.">
+<meta name="theme-color" content="#1532b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trivia">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#0b6e4f;--bg2:#085a40;--ink:#141a33;--card:#fff;--soft:#5b6488;--ok:#14a05a;--bad:#e5383b;--yl:#ffd23f;--c:#ffd23f;--ci:#141a33;
+--f:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(255,255,255,.09) 1.5px,transparent 0) 0 0/22px 22px;color:#fff;font:16px/1.45 var(--f);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:18px;min-height:48px}
+button:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{gap:18px}
+.logo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:6px}
+.logo h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:.92;font-weight:900;letter-spacing:-.02em}
+.logo h1 span{color:var(--yl)}
+.tot{text-align:right;font-size:13px;opacity:.85;line-height:1.3}
+.tot b{display:block;font-size:22px;opacity:1}
+.lead{margin:0;font-size:16px;opacity:.85}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--c);color:var(--ci);border-radius:22px;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:108px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .08s}
+.tile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.tile b{font-size:20px;font-weight:900;line-height:1.1}
+.tile small{font-size:13px;opacity:.85;line-height:1.25}
+.tile em{margin-top:auto;font-style:normal;font-size:12px;font-weight:700;opacity:.8}
+.tile.big{grid-column:1/-1;min-height:96px}
+.ages{color:#fff;opacity:.85;font-weight:700;font-size:15px;text-decoration:none;align-self:flex-start;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+.inst{background:rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.4}
+.inst b{color:var(--yl)}
+</style>
+<section class="wrap" id="home">
+  <a class="ages" href="../">← Cambiar edad</a>
+  <div class="logo"><h1>Trivia<span>.</span></h1><div class="tot"><b id="hTot">0</b>respuestas correctas</div></div>
+  <p class="lead">Para 10 a 15 años. Rondas de 10 preguntas.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="inst" id="inst" hidden></div>
+</section>
+
+<style>
+#game{gap:12px}
+.top{display:flex;align-items:center;gap:10px}
+.x{width:44px;height:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,.14);font-size:22px;line-height:1;flex:none}
+.dots{flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.dots i{height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:#fff}
+.pts{font-weight:900;font-size:20px;min-width:44px;text-align:right}
+.card{background:var(--card);color:var(--ink);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.band{background:var(--c) radial-gradient(circle at 1px 1px,rgba(255,255,255,.18) 1.5px,transparent 0) 0 0/18px 18px;color:var(--ci);position:relative;display:grid;place-items:center;min-height:150px}
+.chip{position:absolute;top:10px;left:12px;font-size:13px;font-weight:800;background:rgba(255,255,255,.85);color:var(--ink);padding:3px 10px;border-radius:999px;z-index:2}
+.kind{position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;background:rgba(20,26,51,.55);color:#fff;padding:4px 10px;border-radius:999px;z-index:2}
+.flag{font-size:clamp(110px,34vw,160px);line-height:1;padding:28px 0 12px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.glyph{font-size:clamp(48px,14vw,84px);font-weight:900;opacity:.9;padding:34px 0 18px;line-height:1}
+#map{width:100%;aspect-ratio:4/3;display:block;background:#a9d8ee}
+#map path{fill:#f4ecd8;stroke:#8a8f99;stroke-width:.6;vector-effect:non-scaling-stroke}
+#map path.on{fill:var(--bad);stroke:#7a1214;stroke-width:1.4}
+#ring{fill:none;stroke:var(--bad);stroke-width:3;vector-effect:non-scaling-stroke}
+.body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.q{margin:0;font-size:clamp(20px,5.4vw,25px);font-weight:800;line-height:1.22}
+.opts{display:grid;gap:10px}
+.opts.vf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.op{background:#eef1fb;border-radius:16px;min-height:54px;padding:10px 14px;text-align:left;font-weight:700;font-size:17px;display:flex;align-items:center;gap:12px;transition:background .15s,transform .08s}
+.op:active{transform:scale(.98)}
+.op i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--soft)}
+.vf .op{justify-content:center;color:#fff;font-size:20px;font-weight:900;min-height:66px}
+.vf .op.t{background:var(--ok)}.vf .op.f{background:var(--bad)}
+.opts.done .op{pointer-events:none;opacity:.45}
+.opts.done .op.right{opacity:1;background:var(--ok);color:#fff}
+.opts.done .op.wrong{opacity:1;background:var(--bad);color:#fff}
+.opts.done .op.right i,.opts.done .op.wrong i{color:var(--ink)}
+.vf.done .op.right,.vf.done .op.wrong{outline:4px solid var(--yl);outline-offset:-4px}
+.fb{border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.4}
+.fb.ok{background:#e3f6ec}.fb.bad{background:#fde7e7}
+.fb strong{display:block;font-size:18px}
+.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
+.next{background:var(--yl);color:var(--ink);font-weight:900;font-size:19px;min-height:62px;width:100%;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+</style>
+<section class="wrap" id="game" hidden>
+  <div class="top"><button class="x" id="quit" aria-label="Salir">×</button><div class="dots" id="dots"></div><div class="pts" id="pts">0</div></div>
+  <article class="card" id="card">
+    <div class="band" id="band"><span class="chip" id="chip"></span><span class="kind" id="kind"></span><div id="vis"></div></div>
+    <div class="body">
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </article>
+  <button class="next" id="next" hidden>Siguiente</button>
+</section>
+
+<style>
+#end{gap:16px;justify-content:center}
+.res{background:var(--card);color:var(--ink);border-radius:26px;padding:24px 20px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.res .n{font-size:88px;font-weight:900;line-height:1;color:var(--bg)}
+.res .n small{font-size:36px;color:var(--soft)}
+.res h2{margin:6px 0 2px;font-size:26px}
+.res p{margin:0;color:var(--soft)}
+.miss{background:rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;font-size:15px}
+.miss h3{margin:0 0 6px;font-size:16px;color:var(--yl)}
+.miss ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.miss li span{opacity:.8}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row button{background:rgba(255,255,255,.14);font-weight:800;min-height:56px}
+</style>
+<section class="wrap" id="end" hidden>
+  <div class="res"><div class="n" id="eN"></div><h2 id="eT"></h2><p id="eS"></p></div>
+  <div class="miss" id="miss" hidden><h3>Para la próxima</h3><ol id="missL"></ol></div>
+  <button class="next" id="again">Otra ronda</button>
+  <div class="row"><button id="home2">Categorías</button><button id="mix">Ronda mezclada</button></div>
+</section>
+
+<script src="../geo.js"></script>
+<script>
+{
+/* ---------- Datos ---------- */
+const CATS=[
+ ['mezcla','Mezcla','De todo un poco','#ffd23f','#141a33','big'],
+ ['banderas','Banderas','¿De qué país es?','#e5383b','#fff'],
+ ['mapas','Mapas','Adiviná el país marcado','#12a4a0','#fff'],
+ ['capitales','Capitales','Ciudades y países','#f59f00','#141a33'],
+ ['historia','Historia','Imperios, guerras, revoluciones','#8a4fff','#fff'],
+ ['personajes','Personajes','Quién hizo qué','#e83f8d','#fff'],
+ ['ciencia','Ciencia','Cuerpo, espacio, naturaleza','#20b45a','#fff'],
+ ['geografia','Geografía','Ríos, montañas, continentes','#2b8cff','#fff'],
+ ['cultura','Arte y deporte','Libros, música, Mundiales','#d9480f','#fff'],
+ ['matematica','Matemática','Cuentas, porcentajes, potencias','#00a3c4','#fff','big']
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c[0],{id:c[0],n:c[1],d:c[2],c:c[3],i:c[4]}]));
+
+const KNOWN=new Set('ar uy py bo cl pe ec co ve br mx gt hn sv ni cr pa cu do us ca jm es fr it de pt gb ie nl be ch at dk se no fi is pl cz hu ro gr hr ua ru tr cn jp kr kp in pk th vn id ph sa ae qa ir iq af mn eg ma dz ng ke za et gh sn cm au nz'.split(' '));
+// iso|país|capital ('' = no preguntar)|continente ('' = transcontinental)
+const C=`es|España|Madrid|Europa
+fr|Francia|París|Europa
+it|Italia|Roma|Europa
+de|Alemania|Berlín|Europa
+pt|Portugal|Lisboa|Europa
+gb|Reino Unido|Londres|Europa
+ie|Irlanda|Dublín|Europa
+nl|Países Bajos|Ámsterdam|Europa
+be|Bélgica|Bruselas|Europa
+lu|Luxemburgo|Luxemburgo|Europa
+ch|Suiza|Berna|Europa
+at|Austria|Viena|Europa
+dk|Dinamarca|Copenhague|Europa
+se|Suecia|Estocolmo|Europa
+no|Noruega|Oslo|Europa
+fi|Finlandia|Helsinki|Europa
+is|Islandia|Reikiavik|Europa
+pl|Polonia|Varsovia|Europa
+cz|Chequia|Praga|Europa
+sk|Eslovaquia|Bratislava|Europa
+hu|Hungría|Budapest|Europa
+ro|Rumania|Bucarest|Europa
+bg|Bulgaria|Sofía|Europa
+gr|Grecia|Atenas|Europa
+hr|Croacia|Zagreb|Europa
+si|Eslovenia|Liubliana|Europa
+rs|Serbia|Belgrado|Europa
+ba|Bosnia y Herzegovina|Sarajevo|Europa
+me|Montenegro|Podgorica|Europa
+mk|Macedonia del Norte|Skopie|Europa
+al|Albania|Tirana|Europa
+ua|Ucrania|Kiev|Europa
+by|Bielorrusia|Minsk|Europa
+md|Moldavia|Chisináu|Europa
+lt|Lituania|Vilna|Europa
+lv|Letonia|Riga|Europa
+ee|Estonia|Tallin|Europa
+mt|Malta|La Valeta|Europa
+mc|Mónaco|Mónaco|Europa
+ad|Andorra|Andorra la Vieja|Europa
+sm|San Marino|San Marino|Europa
+li|Liechtenstein|Vaduz|Europa
+va|Ciudad del Vaticano|Ciudad del Vaticano|Europa
+ru|Rusia|Moscú|
+tr|Turquía|Ankara|
+ge|Georgia|Tiflis|
+am|Armenia|Ereván|
+az|Azerbaiyán|Bakú|
+kz|Kazajistán|Astaná|
+ar|Argentina|Buenos Aires|América
+uy|Uruguay|Montevideo|América
+py|Paraguay|Asunción|América
+bo|Bolivia|Sucre|América
+cl|Chile|Santiago|América
+pe|Perú|Lima|América
+ec|Ecuador|Quito|América
+co|Colombia|Bogotá|América
+ve|Venezuela|Caracas|América
+br|Brasil|Brasilia|América
+gy|Guyana|Georgetown|América
+sr|Surinam|Paramaribo|América
+mx|México|Ciudad de México|América
+gt|Guatemala|Ciudad de Guatemala|América
+hn|Honduras|Tegucigalpa|América
+sv|El Salvador|San Salvador|América
+ni|Nicaragua|Managua|América
+cr|Costa Rica|San José|América
+pa|Panamá|Ciudad de Panamá|América
+bz|Belice|Belmopán|América
+cu|Cuba|La Habana|América
+do|República Dominicana|Santo Domingo|América
+ht|Haití|Puerto Príncipe|América
+jm|Jamaica|Kingston|América
+bs|Bahamas|Nasáu|América
+tt|Trinidad y Tobago|Puerto España|América
+bb|Barbados|Bridgetown|América
+us|Estados Unidos|Washington D. C.|América
+ca|Canadá|Ottawa|América
+cn|China|Pekín|Asia
+jp|Japón|Tokio|Asia
+kr|Corea del Sur|Seúl|Asia
+kp|Corea del Norte|Pionyang|Asia
+in|India|Nueva Delhi|Asia
+pk|Pakistán|Islamabad|Asia
+bd|Bangladés|Daca|Asia
+np|Nepal|Katmandú|Asia
+bt|Bután|Timbu|Asia
+mm|Myanmar|Naipyidó|Asia
+th|Tailandia|Bangkok|Asia
+vn|Vietnam|Hanói|Asia
+la|Laos|Vientián|Asia
+kh|Camboya|Nom Pen|Asia
+my|Malasia|Kuala Lumpur|Asia
+sg|Singapur|Singapur|Asia
+id|Indonesia|Yakarta|Asia
+ph|Filipinas|Manila|Asia
+mn|Mongolia|Ulán Bator|Asia
+af|Afganistán|Kabul|Asia
+ir|Irán|Teherán|Asia
+iq|Irak|Bagdad|Asia
+sy|Siria|Damasco|Asia
+jo|Jordania|Amán|Asia
+lb|Líbano|Beirut|Asia
+sa|Arabia Saudita|Riad|Asia
+ae|Emiratos Árabes Unidos|Abu Dabi|Asia
+qa|Catar|Doha|Asia
+kw|Kuwait|Kuwait|Asia
+bh|Baréin|Manama|Asia
+om|Omán|Mascate|Asia
+ye|Yemen|Saná|Asia
+uz|Uzbekistán|Taskent|Asia
+tm|Turkmenistán|Asjabad|Asia
+kg|Kirguistán|Biskek|Asia
+tj|Tayikistán|Dusambé|Asia
+mv|Maldivas|Malé|Asia
+eg|Egipto|El Cairo|África
+ma|Marruecos|Rabat|África
+dz|Argelia|Argel|África
+tn|Túnez|Túnez|África
+ly|Libia|Trípoli|África
+sd|Sudán|Jartum|África
+et|Etiopía|Adís Abeba|África
+er|Eritrea|Asmara|África
+so|Somalia|Mogadiscio|África
+ke|Kenia|Nairobi|África
+tz|Tanzania|Dodoma|África
+ug|Uganda|Kampala|África
+rw|Ruanda|Kigali|África
+ng|Nigeria|Abuya|África
+gh|Ghana|Acra|África
+sn|Senegal|Dakar|África
+ci|Costa de Marfil|Yamusukro|África
+ml|Malí|Bamako|África
+ne|Níger|Niamey|África
+td|Chad|Yamena|África
+cm|Camerún|Yaundé|África
+cd|República Democrática del Congo|Kinsasa|África
+cg|República del Congo|Brazzaville|África
+ga|Gabón|Libreville|África
+ao|Angola|Luanda|África
+za|Sudáfrica||África
+zw|Zimbabue|Harare|África
+zm|Zambia|Lusaka|África
+mz|Mozambique|Maputo|África
+mw|Malaui|Lilongüe|África
+mg|Madagascar|Antananarivo|África
+na|Namibia|Windhoek|África
+bw|Botsuana|Gaborone|África
+gn|Guinea|Conakri|África
+bf|Burkina Faso|Uagadugú|África
+mr|Mauritania|Nuakchot|África
+lr|Liberia|Monrovia|África
+sl|Sierra Leona|Freetown|África
+cv|Cabo Verde|Praia|África
+au|Australia|Canberra|Oceanía
+nz|Nueva Zelanda|Wellington|Oceanía
+pg|Papúa Nueva Guinea|Port Moresby|Oceanía
+fj|Fiyi|Suva|Oceanía
+ws|Samoa|Apia|Oceanía
+to|Tonga|Nukualofa|Oceanía`.split('\n').map(l=>{const[i,n,c,k]=l.split('|');return{i,n,c,k}}).filter(x=>KNOWN.has(x.i));
+const SIM=new Set(['td-ro','ro-td','id-mc','mc-id']);
+const CONT=['Europa','América','Asia','África','Oceanía'];
+
+// Multiple choice — cat|pregunta|correcta|incorrecta|incorrecta|incorrecta|explicación
+const MC=`historia|¿Quién fue el primer emperador de Roma?|Augusto|Julio César|Nerón|Trajano|Julio César fue dictador, pero nunca emperador. Augusto asumió en el 27 a. C.
+historia|¿En qué año cayó el Imperio romano de Occidente?|476|1453|1492|330|En 1453 cayó Constantinopla, el Imperio de Oriente.
+historia|¿Con qué hecho se suele marcar el inicio de la Revolución francesa?|La toma de la Bastilla|La coronación de Napoleón|La batalla de Waterloo|La muerte de Luis XIV|Fue el 14 de julio de 1789.
+historia|¿Qué civilización construyó Machu Picchu?|Inca|Azteca|Maya|Olmeca|Se construyó en el siglo XV, en tiempos de Pachacútec.
+historia|¿Cuál era la capital del Imperio azteca?|Tenochtitlan|Cusco|Chichén Itzá|Teotihuacan|Sobre sus ruinas se levantó Ciudad de México.
+historia|¿Qué barco se hundió en 1912 en su viaje inaugural?|Titanic|Lusitania|Britannic|Queen Mary|Chocó con un iceberg en el Atlántico Norte.
+historia|¿Quién venció a Napoleón en Waterloo, en 1815?|El duque de Wellington|El almirante Nelson|El zar Alejandro I|Otto von Bismarck|Lo hizo junto al prusiano Blücher.
+historia|¿Qué país puso al primer ser humano en el espacio?|Unión Soviética|Estados Unidos|China|Francia|Yuri Gagarin orbitó la Tierra en 1961.
+historia|¿Qué país lanzó el Sputnik, el primer satélite artificial?|Unión Soviética|Estados Unidos|Reino Unido|Alemania|Fue en 1957 y arrancó la carrera espacial.
+historia|¿Quién fue el primer ser humano en pisar la Luna?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|John Glenn|Fue en julio de 1969, con el Apolo 11. Aldrin bajó unos minutos después.
+historia|¿Qué imperio fundó Gengis Kan?|Mongol|Otomano|Persa|Bizantino|Llegó a ser el imperio terrestre continuo más grande de la historia.
+historia|¿En qué ciudad se declaró la independencia argentina?|San Miguel de Tucumán|Buenos Aires|Córdoba|Rosario|Fue el 9 de julio de 1816.
+historia|¿Quién encabezó el Ejército de los Andes?|José de San Martín|Simón Bolívar|Manuel Belgrano|Antonio José de Sucre|Cruzó la cordillera en 1817 para liberar Chile.
+historia|¿Quién creó la bandera argentina?|Manuel Belgrano|José de San Martín|Mariano Moreno|Domingo F. Sarmiento|La izó por primera vez en Rosario, en 1812.
+historia|¿Qué faraón tiene la tumba que se encontró casi intacta en 1922?|Tutankamón|Ramsés II|Keops|Akenatón|La descubrió el arqueólogo Howard Carter.
+historia|¿Qué expedición completó la primera vuelta al mundo?|La de Magallanes y Elcano|La de Colón|La de Vasco da Gama|La de Francis Drake|Magallanes murió en Filipinas y Elcano la terminó en 1522.
+historia|¿Quién conquistó el Imperio azteca?|Hernán Cortés|Francisco Pizarro|Pedro de Valdivia|Diego de Almagro|Pizarro fue el que conquistó a los incas.
+historia|¿Qué ciudad sepultó el Vesubio en el año 79?|Pompeya|Atenas|Cartago|Troya|La ceniza la conservó tan bien que hoy se recorren sus calles.
+historia|¿En qué año se independizó Estados Unidos?|1776|1789|1810|1812|La Declaración de Independencia se firmó el 4 de julio.
+historia|¿Quién lideró la independencia de la India con la no violencia?|Mahatma Gandhi|Jawaharlal Nehru|Nelson Mandela|Martin Luther King|India se independizó del Reino Unido en 1947.
+historia|¿Quién fue el primer presidente negro de Sudáfrica?|Nelson Mandela|Desmond Tutu|Kofi Annan|Thabo Mbeki|Asumió en 1994, tras 27 años preso.
+historia|¿En qué año empezó la Primera Guerra Mundial?|1914|1918|1905|1939|La desencadenó el asesinato del archiduque Francisco Fernando en Sarajevo.
+historia|¿Qué pueblo inventó la escritura cuneiforme?|Los sumerios|Los egipcios|Los griegos|Los fenicios|Fue en Mesopotamia, hace más de 5000 años.
+historia|¿Qué pueblo fundó Cartago?|Los fenicios|Los romanos|Los griegos|Los egipcios|Roma la destruyó en el 146 a. C.
+historia|¿Qué reina de Egipto se alió con Marco Antonio?|Cleopatra|Nefertiti|Hatshepsut|Nefertari|Fue la última reina del Egipto ptolemaico.
+historia|¿En qué año cayó el Muro de Berlín?|1989|1991|1985|1961|En 1961 fue cuando lo construyeron.
+historia|¿Qué ciudad era la capital del Imperio bizantino?|Constantinopla|Roma|Atenas|Alejandría|Hoy es Estambul.
+historia|¿Qué navegante portugués llegó por mar a la India en 1498?|Vasco da Gama|Fernando de Magallanes|Bartolomeu Dias|Pedro Álvares Cabral|Rodeó el cabo de Buena Esperanza.
+historia|¿Qué portugués llegó a Brasil en 1500?|Pedro Álvares Cabral|Vasco da Gama|Américo Vespucio|Bartolomeu Dias|Por eso en Brasil se habla portugués.
+historia|¿Quién fue el último zar de Rusia?|Nicolás II|Pedro el Grande|Iván el Terrible|Alejandro III|Fue derrocado en 1917.
+personajes|¿Quién pintó La noche estrellada?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dalí|La pintó en 1889, en un hospital psiquiátrico de Saint-Rémy.
+personajes|¿Quién pintó el techo de la Capilla Sixtina?|Miguel Ángel|Rafael|Leonardo da Vinci|Sandro Botticelli|Le llevó cuatro años, de 1508 a 1512.
+personajes|¿Quién pintó la Mona Lisa?|Leonardo da Vinci|Miguel Ángel|Rafael|Tiziano|Está en el Museo del Louvre, en París.
+personajes|¿Quién pintó el Guernica?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya|Retrata el bombardeo de esa ciudad vasca en 1937.
+personajes|¿Qué pintora mexicana es famosa por sus autorretratos?|Frida Kahlo|Remedios Varo|Tamara de Lempicka|Georgia O'Keeffe|Estuvo casada con el muralista Diego Rivera.
+personajes|¿Quién formuló la ley de la gravitación universal?|Isaac Newton|Galileo Galilei|Albert Einstein|Johannes Kepler|La publicó en 1687 en sus Principia.
+personajes|¿Quién propuso la evolución por selección natural?|Charles Darwin|Gregor Mendel|Jean-Baptiste Lamarck|Louis Pasteur|Publicó El origen de las especies en 1859.
+personajes|¿Quién descubrió la penicilina?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch|Fue en 1928, casi por accidente.
+personajes|¿Quién fue la primera persona en ganar dos premios Nobel?|Marie Curie|Albert Einstein|Linus Pauling|Niels Bohr|Ganó el de Física en 1903 y el de Química en 1911.
+personajes|¿Quién desarrolló la teoría de la relatividad?|Albert Einstein|Isaac Newton|Niels Bohr|Stephen Hawking|La especial es de 1905; la general, de 1915.
+personajes|¿Quién sostuvo en 1543 que la Tierra gira alrededor del Sol?|Nicolás Copérnico|Galileo Galilei|Claudio Ptolomeo|Johannes Kepler|Ptolomeo defendía lo contrario: la Tierra en el centro.
+personajes|¿Quién inventó la imprenta de tipos móviles en Europa?|Johannes Gutenberg|Leonardo da Vinci|Galileo Galilei|Thomas Edison|Fue hacia 1450, en Maguncia.
+personajes|¿Quién patentó el teléfono en 1876?|Alexander Graham Bell|Thomas Edison|Nikola Tesla|Guglielmo Marconi|Marconi es el de la radio.
+personajes|¿Quién fue el maestro de Platón?|Sócrates|Aristóteles|Pitágoras|Heráclito|Aristóteles, a su vez, fue alumno de Platón.
+personajes|¿Quién fue maestro de Alejandro Magno?|Aristóteles|Platón|Sócrates|Homero|Le enseñó desde que Alejandro tenía 13 años.
+personajes|¿Quién escribió Cien años de soledad?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Isabel Allende|Transcurre en el pueblo ficticio de Macondo.
+personajes|¿Quién escribió Rayuela?|Julio Cortázar|Jorge Luis Borges|Ernesto Sábato|Adolfo Bioy Casares|Se puede leer en más de un orden.
+personajes|¿Quién escribió El Aleph?|Jorge Luis Borges|Julio Cortázar|Pablo Neruda|Octavio Paz|Es un libro de cuentos de 1949.
+personajes|¿Qué poeta chileno ganó el Nobel de Literatura en 1971?|Pablo Neruda|Gabriela Mistral|Vicente Huidobro|Nicanor Parra|Gabriela Mistral lo había ganado en 1945.
+personajes|¿Quién escribió Martín Fierro?|José Hernández|Domingo F. Sarmiento|Leopoldo Lugones|Esteban Echeverría|La primera parte salió en 1872.
+personajes|¿Quién escribió Facundo?|Domingo F. Sarmiento|Juan Bautista Alberdi|Bartolomé Mitre|José Hernández|Es de 1845, escrito en el exilio en Chile.
+personajes|¿Quién compuso Las cuatro estaciones?|Antonio Vivaldi|Wolfgang A. Mozart|Johann S. Bach|Ludwig van Beethoven|Son cuatro conciertos para violín.
+personajes|¿Qué compositor siguió componiendo después de quedarse sordo?|Ludwig van Beethoven|Wolfgang A. Mozart|Frédéric Chopin|Joseph Haydn|Compuso la Novena Sinfonía casi sin oír.
+personajes|¿Qué instrumento tocaba Astor Piazzolla?|Bandoneón|Guitarra|Piano|Violín|Revolucionó el tango con lo que llamó «nuevo tango».
+personajes|¿Quién fundó Microsoft junto con Paul Allen?|Bill Gates|Steve Jobs|Steve Wozniak|Larry Page|Fue en 1975.
+personajes|¿En qué deporte se destacó Manu Ginóbili?|Básquet|Tenis|Rugby|Vóley|Ganó cuatro títulos de la NBA con los San Antonio Spurs.
+personajes|¿Quién creó a Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Edgar Allan Poe|Charles Dickens|Apareció por primera vez en 1887.
+personajes|¿Quién creó al detective Hércules Poirot?|Agatha Christie|Arthur Conan Doyle|Jane Austen|Mary Shelley|Christie es la novelista más vendida de la historia.
+personajes|¿Quién escribió Frankenstein?|Mary Shelley|Bram Stoker|Jane Austen|Emily Brontë|Lo publicó en 1818, con 20 años.
+personajes|¿Quién escribió 1984?|George Orwell|Aldous Huxley|Ray Bradbury|H. G. Wells|De ahí viene la idea del «Gran Hermano».
+personajes|¿Quién escribió El principito?|Antoine de Saint-Exupéry|Julio Verne|Victor Hugo|Alejandro Dumas|Saint-Exupéry era aviador.
+personajes|¿Quién escribió La divina comedia?|Dante Alighieri|Francesco Petrarca|Giovanni Boccaccio|Virgilio|En la obra, Virgilio es el guía de Dante.
+personajes|¿Quién diseñó la Sagrada Familia de Barcelona?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer|Empezó a construirse en 1882 y todavía no está terminada.
+personajes|¿Qué arquitecto diseñó los grandes edificios de Brasilia?|Oscar Niemeyer|Antoni Gaudí|Le Corbusier|Clorindo Testa|La ciudad se inauguró en 1960.
+ciencia|¿Cuál es el planeta más grande del sistema solar?|Júpiter|Saturno|Neptuno|Urano|Entrarían más de 1300 Tierras adentro.
+ciencia|¿Cuál es el planeta más caliente del sistema solar?|Venus|Mercurio|Marte|Júpiter|Su atmósfera densa atrapa el calor, aunque Mercurio esté más cerca del Sol.
+ciencia|¿Cuántos planetas tiene el sistema solar?|8|9|7|10|Plutón pasó a ser planeta enano en 2006.
+ciencia|¿Qué planeta es conocido como el planeta rojo?|Marte|Venus|Júpiter|Mercurio|El color se debe al óxido de hierro de su suelo.
+ciencia|¿Cuál es el símbolo químico del oro?|Au|Ag|Or|Go|Viene del latín aurum. Ag es la plata.
+ciencia|¿Cuál es el símbolo químico del hierro?|Fe|Hi|Ir|H|Viene del latín ferrum.
+ciencia|¿Qué gas es el más abundante en el aire?|Nitrógeno|Oxígeno|Dióxido de carbono|Argón|Es cerca del 78 %; el oxígeno, del 21 %.
+ciencia|¿Cuántos huesos tiene un adulto?|206|186|256|300|Un bebé nace con unos 300, que después se fusionan.
+ciencia|¿Cuál es el hueso más largo del cuerpo humano?|El fémur|La tibia|El húmero|El peroné|Va de la cadera a la rodilla.
+ciencia|¿Cuál es el órgano más grande del cuerpo humano?|La piel|El hígado|El cerebro|Los pulmones|El hígado es el órgano interno más grande.
+ciencia|¿Cuántos corazones tiene un pulpo?|3|1|2|8|Dos bombean sangre a las branquias y uno al resto del cuerpo.
+ciencia|¿Cuál es el animal terrestre más rápido?|El guepardo|El león|El antílope|El caballo|Supera los 100 km/h en tramos cortos.
+ciencia|¿Qué tipo de animal es la ballena?|Mamífero|Pez|Anfibio|Reptil|Respira aire y amamanta a sus crías.
+ciencia|¿Dónde está el ADN en las células humanas, principalmente?|En el núcleo|En la membrana|En los ribosomas|En las vacuolas|Las mitocondrias también tienen un poco de ADN propio.
+ciencia|¿A qué velocidad viaja la luz, aproximadamente?|300.000 km/s|30.000 km/s|3.000 km/s|3.000.000 km/s|Tarda unos 8 minutos en llegar del Sol a la Tierra.
+ciencia|¿Cuántos cromosomas tiene una célula humana?|46|23|48|64|Son 23 pares.
+ciencia|¿Qué vitamina produce la piel con la luz del sol?|Vitamina D|Vitamina C|Vitamina A|Vitamina B12|Es clave para absorber el calcio.
+ciencia|¿Qué grupo sanguíneo es el donante universal?|0 negativo|AB positivo|A positivo|B negativo|AB positivo es el receptor universal.
+ciencia|¿Qué gas absorben las plantas para la fotosíntesis?|Dióxido de carbono|Oxígeno|Nitrógeno|Helio|Lo usan junto con agua y luz, y liberan oxígeno.
+ciencia|¿Cuál es el elemento más abundante del universo?|Hidrógeno|Helio|Oxígeno|Carbono|Es alrededor de tres cuartas partes de la materia normal.
+ciencia|¿Cuántas patas tiene una araña?|8|6|10|12|Por eso no es un insecto: es un arácnido.
+ciencia|¿Qué es un koala?|Un marsupial|Un oso|Un roedor|Un primate|Lleva a sus crías en una bolsa, como el canguro.
+ciencia|¿Qué guardan los camellos en la joroba?|Grasa|Agua|Músculo|Aire|La grasa les sirve de reserva de energía.
+geografia|¿Cuál es el río más caudaloso del mundo?|Amazonas|Nilo|Misisipi|Yangtsé|Lleva más agua que los siete siguientes juntos.
+geografia|¿Cuál es la montaña más alta de América?|Aconcagua|Chimborazo|Denali|Huascarán|Mide unos 6960 metros y está en Mendoza.
+geografia|¿Cuál es la montaña más alta del mundo?|Everest|K2|Kilimanjaro|Aconcagua|Mide unos 8849 metros, entre Nepal y China.
+geografia|¿Cuál es el océano más grande?|Pacífico|Atlántico|Índico|Ártico|Cubre casi un tercio de la superficie del planeta.
+geografia|¿Cuál es el país más grande del mundo?|Rusia|Canadá|China|Estados Unidos|Canadá es el segundo.
+geografia|¿Cuál es el país más poblado del mundo?|India|China|Estados Unidos|Indonesia|India superó a China en 2023.
+geografia|¿Cuál es el desierto cálido más grande del mundo?|Sahara|Gobi|Atacama|Kalahari|Ocupa buena parte del norte de África.
+geografia|¿Cuál es el desierto no polar más árido del mundo?|Atacama|Sahara|Gobi|Mojave|Hay zonas donde casi nunca se registró lluvia.
+geografia|¿Cuál es el lago más profundo del mundo?|Baikal|Tanganica|Titicaca|Superior|Está en Siberia y supera los 1600 metros.
+geografia|¿Entre qué países están las cataratas del Iguazú?|Argentina y Brasil|Paraguay y Brasil|Argentina y Paraguay|Uruguay y Brasil|La mayor parte de los saltos está del lado argentino.
+geografia|¿Qué país tiene más husos horarios?|Francia|Rusia|Estados Unidos|China|Tiene 12 gracias a sus territorios de ultramar.
+geografia|¿Qué pasaje separa Sudamérica de la Antártida?|Pasaje de Drake|Estrecho de Magallanes|Estrecho de Bering|Canal de Beagle|Es uno de los mares más bravos del mundo.
+geografia|¿Qué estrecho separa España de Marruecos?|Gibraltar|Bósforo|Ormuz|Magallanes|En su punto más angosto tiene unos 14 km.
+geografia|¿Qué ciudad está repartida entre Europa y Asia?|Estambul|Moscú|Atenas|El Cairo|El Bósforo la divide en dos.
+geografia|¿Qué canal une el océano Atlántico con el Pacífico?|Canal de Panamá|Canal de Suez|Canal de Kiel|Canal de Corinto|Se inauguró en 1914. Suez une el Mediterráneo con el mar Rojo.
+geografia|¿Cuál es la isla más grande del mundo?|Groenlandia|Borneo|Madagascar|Gran Bretaña|Australia es más grande, pero se la considera un continente.
+geografia|¿Cuál es el país más chico del mundo?|Ciudad del Vaticano|Mónaco|San Marino|Liechtenstein|Tiene menos de medio kilómetro cuadrado.
+geografia|¿Qué país tiene forma de bota?|Italia|Grecia|Portugal|Croacia|La «punta» es Calabria y el «taco», Apulia.
+geografia|¿Por dónde pasa la línea del Ecuador en Sudamérica?|Ecuador, Colombia y Brasil|Perú, Bolivia y Brasil|Venezuela y Colombia|Solo por Ecuador|El país Ecuador toma su nombre de esa línea.
+geografia|¿Qué río atraviesa Egipto?|Nilo|Éufrates|Congo|Níger|Casi toda la población egipcia vive a sus orillas.
+cultura|¿Qué país ganó el primer Mundial de fútbol, en 1930?|Uruguay|Argentina|Brasil|Italia|Fue de local, y en la final le ganó a Argentina.
+cultura|¿Qué país ganó más Mundiales de fútbol?|Brasil|Alemania|Italia|Argentina|Tiene cinco.
+cultura|¿Dónde se jugó el Mundial 2022?|Catar|Rusia|Emiratos Árabes Unidos|Arabia Saudita|Lo ganó Argentina, en la final contra Francia.
+cultura|¿Cada cuántos años son los Juegos Olímpicos de verano?|4|2|3|5|Los de invierno también, intercalados.
+cultura|¿Dónde nacieron los Juegos Olímpicos antiguos?|Grecia|Roma|Egipto|Persia|En el santuario de Olimpia.
+cultura|¿Cuántos jugadores por equipo hay en cancha en el fútbol?|11|10|9|12|Contando al arquero.
+cultura|¿Cuántos jugadores por equipo hay en cancha en el básquet?|5|6|7|4|
+cultura|¿Cuántos aros tiene la bandera olímpica?|5|4|6|7|Representan a los continentes unidos.
+cultura|¿En qué museo está la Mona Lisa?|El Louvre|El Prado|El Británico|Los Uffizi|Está en París.
+cultura|¿En qué ciudad está el Museo del Prado?|Madrid|Barcelona|Lisboa|Roma|Tiene obras de Velázquez, Goya y El Greco.
+cultura|¿Qué idioma tiene más hablantes nativos?|Chino mandarín|Inglés|Español|Hindi|El español es el segundo.
+cultura|¿Cuál es el idioma oficial de Brasil?|Portugués|Español|Inglés|Francés|Es el país con más hablantes de portugués.
+cultura|¿Cuál es la moneda de Japón?|Yen|Yuan|Won|Rupia|El yuan es de China y el won, de Corea.
+cultura|¿Cuál es la moneda de Suiza?|Franco suizo|Euro|Corona|Libra|Suiza no es parte de la Unión Europea.
+cultura|¿Qué danza nació en el Río de la Plata a fines del siglo XIX?|Tango|Samba|Salsa|Cumbia|En 2009 la Unesco la declaró patrimonio de la humanidad.
+cultura|¿Qué ciudad es famosa por sus canales y góndolas?|Venecia|Ámsterdam|Brujas|Florencia|Está construida sobre más de 100 islas.
+cultura|¿Qué estatua fue un regalo de Francia a Estados Unidos?|La Estatua de la Libertad|El Cristo Redentor|El Pensador|Lincoln|Se inauguró en Nueva York en 1886.
+cultura|¿En qué ciudad está el Cristo Redentor?|Río de Janeiro|San Pablo|Brasilia|Salvador|Está en el cerro del Corcovado.
+cultura|¿Qué es el Big Ben?|La campana de la torre|La torre del reloj|El palacio|El puente|La torre se llama Torre Isabel desde 2012.
+cultura|¿Cuántas casillas tiene un tablero de ajedrez?|64|81|100|49|Es de 8 por 8.`.split('\n').map(l=>{const p=l.split('|');return{cat:p[0],q:p[1],a:p[2],w:p.slice(3,6),e:p[6]||''}});
+
+// Verdadero o falso — cat|afirmación|V/F|explicación
+const VF=`historia|La Gran Muralla China se ve a simple vista desde la Luna.|F|Es un mito: es demasiado angosta para verse desde ahí.
+historia|Colón llegó a América en 1492.|V|
+historia|La Revolución de Mayo fue en 1810.|V|
+historia|La Segunda Guerra Mundial terminó en 1945.|V|
+historia|Los vikingos usaban cascos con cuernos.|F|Es un invento del siglo XIX, sobre todo de la ópera.
+historia|Napoleón era bajísimo para su época.|F|Medía alrededor de 1,69 m, lo normal entonces. El mito viene de la diferencia entre pulgadas francesas e inglesas.
+historia|Las pirámides de Giza las construyeron esclavos.|F|Hoy se sabe que trabajaron obreros pagos y organizados.
+historia|Cleopatra vivió más cerca en el tiempo de la llegada a la Luna que de la construcción de la Gran Pirámide.|V|La pirámide es de hace unos 4500 años; Cleopatra, de hace unos 2000.
+personajes|Jorge Luis Borges ganó el Premio Nobel de Literatura.|F|Fue candidato muchas veces, pero nunca lo ganó.
+personajes|Shakespeare escribió Don Quijote.|F|Lo escribió Cervantes. Los dos murieron en 1616.
+personajes|Thomas Edison inventó el teléfono.|F|La patente es de Graham Bell.
+personajes|Picasso era español.|V|Nació en Málaga en 1881.
+personajes|Einstein ganó el Nobel por la teoría de la relatividad.|F|Lo ganó por explicar el efecto fotoeléctrico.
+personajes|Gabriel García Márquez era colombiano.|V|
+ciencia|Los humanos usamos solo el 10 % del cerebro.|F|Es un mito: se usa prácticamente todo.
+ciencia|Los murciélagos son ciegos.|F|Ven, y muchos además se orientan por ecolocalización.
+ciencia|Los tiburones son mamíferos.|F|Son peces.
+ciencia|Las jirafas tienen tantas vértebras en el cuello como los humanos.|V|Siete, solo que mucho más largas.
+ciencia|Los peces dorados tienen una memoria de tres segundos.|F|Es un mito: recuerdan durante meses.
+ciencia|El sonido viaja más rápido que la luz.|F|La luz es casi un millón de veces más rápida.
+ciencia|El tomate, botánicamente, es una fruta.|V|Viene de la flor y tiene semillas.
+ciencia|El maní es una legumbre.|V|Es pariente de las arvejas y los porotos.
+ciencia|Saturno es el único planeta con anillos.|F|Júpiter, Urano y Neptuno también tienen, aunque se ven mucho menos.
+ciencia|La Luna tiene luz propia.|F|Refleja la luz del Sol.
+ciencia|El colibrí puede volar hacia atrás.|V|
+ciencia|Un rayo nunca cae dos veces en el mismo lugar.|F|Los edificios altos reciben muchos rayos por año.
+geografia|La capital de Australia es Sídney.|F|Es Canberra.
+geografia|La capital de Canadá es Toronto.|F|Es Ottawa.
+geografia|La capital de Brasil es Río de Janeiro.|F|Es Brasilia, desde 1960.
+geografia|La Antártida es un desierto.|V|Llueve y nieva tan poco que técnicamente es el desierto más grande.
+geografia|El Nilo está en Asia.|F|Está en África.
+geografia|El Danubio pasa por Viena y por Budapest.|V|También por Bratislava y Belgrado.
+geografia|Machu Picchu está en Bolivia.|F|Está en Perú, cerca de Cusco.
+geografia|En el Mar Muerto es muy fácil flotar.|V|Por la enorme cantidad de sal.
+cultura|Argentina ganó el Mundial 2022.|V|Le ganó la final a Francia por penales.
+cultura|Un partido de fútbol dura 90 minutos reglamentarios.|V|Más el tiempo agregado.
+cultura|El Coliseo está en Atenas.|F|Está en Roma.
+cultura|En el ajedrez, cada jugador empieza con 8 peones.|V|
+cultura|La moneda del Reino Unido es el euro.|F|Es la libra esterlina.`.split('\n').map(l=>{const p=l.split('|');return{cat:p[0],q:p[1],a:p[2]==='V',e:p[3]||''}});
+
+/* ---------- Utilidades ---------- */
+const rnd=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const flag=i=>String.fromCodePoint(...[...i.toUpperCase()].map(c=>0x1F1E6+c.charCodeAt(0)-65));
+const coin=()=>Math.random()<.5;
+const G=typeof GEO!=='undefined'?Object.fromEntries(GEO.filter(g=>g[0]).map(g=>[g[0],g])):{};
+const MAPC=C.filter(x=>G[x.i]);
+const ctr=x=>{const b=G[x.i][2];return[(b[0]+b[2])/2,(b[1]+b[3])/2]};
+function pick(n,pool){return shuffle(pool).slice(0,n)}
+function sameCont(x,pred,n){const s=C.filter(o=>o!==x&&pred(o)&&x.k&&o.k===x.k);const a=C.filter(o=>o!==x&&pred(o));const base=s.length>=n?s:a;return pick(n,base)}
+function near(x,n){const[cx,cy]=ctr(x);return MAPC.filter(o=>o!==x).map(o=>{const[a,b]=ctr(o);return[o,(a-cx)**2+(b-cy)**2]}).sort((p,q)=>p[1]-q[1]).slice(0,n+4).map(p=>p[0])}
+
+/* ---------- Generadores ---------- */
+const mc=(o)=>Object.assign({type:'mc'},o);
+const vf=(o)=>Object.assign({type:'vf'},o);
+const GEN={
+ flagMC(){const x=rnd(C),w=sameCont(x,o=>!SIM.has(o.i+'-'+x.i),3);return mc({key:'fm'+x.i,cat:'banderas',vis:{flag:x.i},q:'¿De qué país es esta bandera?',a:x.n,w:w.map(o=>o.n),e:''})},
+ flagVF(){const x=rnd(C),t=coin(),s=t?x:sameCont(x,o=>!SIM.has(o.i+'-'+x.i),1)[0];return vf({key:'fv'+x.i,cat:'banderas',vis:{flag:s.i},q:`Esta es la bandera de ${x.n}.`,a:t,e:t?'':`Es la bandera de ${s.n}.`})},
+ mapMC(){const x=rnd(MAPC),w=pick(3,near(x,4));return mc({key:'mm'+x.i,cat:'mapas',vis:{map:x.i},q:'¿Qué país está marcado en rojo?',a:x.n,w:w.map(o=>o.n),e:x.c?`Su capital es ${x.c}.`:''})},
+ mapVF(){const x=rnd(MAPC),t=coin(),s=t?x:rnd(near(x,3));return vf({key:'mv'+x.i,cat:'mapas',vis:{map:s.i},q:`El país marcado es ${x.n}.`,a:t,e:t?'':`El marcado es ${s.n}.`})},
+ capMC(){const x=rnd(C.filter(o=>o.c)),w=sameCont(x,o=>o.c&&o.c!==x.c,3);return mc({key:'cm'+x.i,cat:'capitales',vis:{flag:x.i},q:`¿Cuál es la capital de ${x.n}?`,a:x.c,w:w.map(o=>o.c),e:''})},
+ capRev(){const x=rnd(C.filter(o=>o.c&&o.c!==o.n)),w=sameCont(x,o=>o.c,3);return mc({key:'cr'+x.i,cat:'capitales',vis:{glyph:'?'},q:`¿De qué país es capital ${x.c}?`,a:x.n,w:w.map(o=>o.n),e:''})},
+ capVF(){const x=rnd(C.filter(o=>o.c)),t=coin(),y=t?x:sameCont(x,o=>o.c&&o.c!==x.c,1)[0];return vf({key:'cv'+x.i,cat:'capitales',vis:{flag:x.i},q:`La capital de ${x.n} es ${y.c}.`,a:t,e:t?'':`Es ${x.c}. ${y.c} es la capital de ${y.n}.`})},
+ contMC(){const x=rnd(C.filter(o=>o.k)),w=pick(3,CONT.filter(c=>c!==x.k));return mc({key:'km'+x.i,cat:'geografia',vis:G[x.i]?{map:x.i}:{flag:x.i},q:`¿En qué continente está ${x.n}?`,a:x.k,w,e:''})}
+};
+const cur=(cat,kind)=>()=>{const L=(kind==='mc'?MC:VF).filter(o=>o.cat===cat),o=rnd(L);
+  return kind==='mc'?mc({key:'m'+o.q,cat,vis:{glyph:'?'},q:o.q,a:o.a,w:o.w,e:o.e}):vf({key:'v'+o.q,cat,vis:{glyph:'¿?'},q:o.q,a:o.a,e:o.e})};
+const W=(f,n)=>Array(n).fill(f);
+const ri=(a,b)=>a+(Math.random()*(b-a+1)|0);
+function nOpts(a,near){const s=new Set([a]);for(const d of shuffle(near))if(d>0&&d!==a)s.add(d);while(s.size<4){const d=a+ri(-10,10);if(d>0)s.add(d)}return[...s].slice(1,4).map(String)}
+const mm=(key,vis,q,a,near,e)=>mc({key,cat:'matematica',vis:{glyph:vis},q,a:String(a),w:nOpts(a,near),e:e||''});
+const MATH={
+ mul(){const a=ri(3,12),b=ri(3,12);return mm('x'+a+b,`${a} × ${b}`,`¿Cuánto es ${a} × ${b}?`,a*b,[a*(b+1),a*(b-1),(a+1)*b,a*b+10,a*b-10])},
+ div(){const b=ri(2,12),q=ri(2,12),a=b*q;return mm('d'+a+b,`${a} ÷ ${b}`,`¿Cuánto es ${a} ÷ ${b}?`,q,[q+1,q-1,q+2,b])},
+ pct(){const p=rnd([10,20,25,50,75]),n=rnd([40,60,80,100,120,200,400,800,1000].filter(n=>n*p%100===0));const a=n*p/100;return mm('p'+p+n,`${p} %`,`¿Cuánto es el ${p} % de ${n}?`,a,[a+n/10,a-n/10,n/p|0,a*2,a/2|0].map(x=>Math.round(x)),`${p} % es ${p} de cada 100.`)},
+ sq(){const n=ri(2,15);return mm('q'+n,`${n}²`,`¿Cuánto es ${n} al cuadrado?`,n*n,[n*2,n*n+n,n*n-n,(n+1)*(n+1)],`${n} × ${n}.`)},
+ ord(){const a=ri(2,9),b=ri(2,9),c=ri(2,9);return mm('o'+a+b+c,`${a} + ${b} × ${c}`,`¿Cuánto da ${a} + ${b} × ${c}?`,a+b*c,[(a+b)*c,a*b+c,a+b+c],'Primero se multiplica y después se suma.')},
+ half(){const n=ri(2,30)*6,k=rnd([[2,'la mitad'],[3,'un tercio'],[4,'un cuarto']]);return mm('h'+n+k[0],`${n} ÷ ${k[0]}`,`¿Cuánto es ${k[1]} de ${n}?`,n/k[0],[n/k[0]+1,n/k[0]-2,n/(k[0]===2?3:2),n-k[0]])}
+};
+const PLAN={
+ banderas:[...W(GEN.flagMC,3),GEN.flagVF],
+ mapas:[...W(GEN.mapMC,3),GEN.mapVF],
+ capitales:[...W(GEN.capMC,2),GEN.capRev,GEN.capVF],
+ historia:[...W(cur('historia','mc'),3),cur('historia','vf')],
+ personajes:[...W(cur('personajes','mc'),3),cur('personajes','vf')],
+ ciencia:[...W(cur('ciencia','mc'),3),cur('ciencia','vf')],
+ geografia:[...W(cur('geografia','mc'),3),cur('geografia','vf'),GEN.contMC,GEN.mapMC],
+ cultura:[...W(cur('cultura','mc'),3),cur('cultura','vf')],
+ matematica:[MATH.mul,MATH.mul,MATH.div,MATH.pct,MATH.sq,MATH.ord,MATH.half]
+};
+const seen=new Set();
+function makeQ(cat){
+  for(let n=0;n<40;n++){const c=cat==='mezcla'?rnd(Object.keys(PLAN)):cat;const q=rnd(PLAN[c])();if(!seen.has(q.key)){seen.add(q.key);if(seen.size>400)seen.clear();return q}}
+  return rnd(PLAN[cat==='mezcla'?'banderas':cat])();
+}
+
+/* ---------- Estado ---------- */
+let S={tot:0,best:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('trivia-teen')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('trivia-teen',JSON.stringify(S))}catch(e){}};
+let R=null; // ronda
+const $=id=>document.getElementById(id);
+const show=id=>{for(const s of ['home','game','end'])$(s).hidden=s!==id;scrollTo(0,0)};
+const theme=cat=>{const c=CAT[cat];document.documentElement.style.setProperty('--c',c.c);document.documentElement.style.setProperty('--ci',c.i)};
+
+/* ---------- Inicio ---------- */
+function home(){
+  $('hTot').textContent=S.tot.toLocaleString('es-AR');
+  $('tiles').innerHTML=CATS.map(([id,n,d,c,i,big])=>`<button class="tile${big?' big':''}" data-c="${id}" style="--c:${c};--ci:${i}"><b>${n}</b><small>${d}</small><em>${S.best[id]!=null?'Récord '+S.best[id]+'/10':'Sin jugar'}</em></button>`).join('');
+  show('home');
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)start(b.dataset.c)});
+
+/* ---------- Mapa ---------- */
+let mapSvg=null;
+function mapEl(){
+  if(mapSvg)return mapSvg;
+  const ns='http://www.w3.org/2000/svg';
+  mapSvg=document.createElementNS(ns,'svg');mapSvg.id='map';mapSvg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  for(const g of GEO){const p=document.createElementNS(ns,'path');p.setAttribute('d',g[1]);if(g[0])p.dataset.i=g[0];mapSvg.append(p)}
+  const r=document.createElementNS(ns,'circle');r.id='ring';mapSvg.append(r);
+  return mapSvg;
+}
+function drawMap(i){
+  const s=mapEl(),[x0,y0,x1,y1]=G[i][2],w=x1-x0,h=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const Wd=Math.max(w*3,h*3*4/3,150),H=Wd*3/4;
+  s.setAttribute('viewBox',`${cx-Wd/2} ${cy-H/2} ${Wd} ${H}`);
+  s.querySelector('.on')?.classList.remove('on');
+  const p=s.querySelector(`path[data-i="${i}"]`);p.classList.add('on');s.insertBefore(p,s.querySelector('#ring'));
+  const r=s.querySelector('#ring');
+  if(w<18&&h<18){r.setAttribute('cx',cx);r.setAttribute('cy',cy);r.setAttribute('r',Wd/13);r.style.display=''}else r.style.display='none';
+  return s;
+}
+
+/* ---------- Juego ---------- */
+const LET='ABCD';
+function start(cat){R={cat,i:0,ok:0,log:[],q:null,done:false};theme(cat);show('game');ask()}
+function ask(){
+  const q=R.q=makeQ(R.cat);R.done=false;
+  const c=CAT[q.cat];
+  $('band').style.setProperty('--c',c.c);$('band').style.setProperty('--ci',c.i);
+  $('chip').textContent=c.n;$('kind').textContent=q.type==='vf'?'Verdadero o falso':'Elegí una';
+  const v=$('vis');v.replaceChildren();v.className='';
+  if(q.vis.flag){v.className='flag';v.textContent=flag(q.vis.flag)}
+  else if(q.vis.map&&G[q.vis.map]){v.append(drawMap(q.vis.map));v.style.width='100%'}
+  else{v.className='glyph';v.textContent=q.vis.glyph||'?'}
+  if(!q.vis.map)v.style.width='';
+  $('q').textContent=q.q;
+  const o=$('opts');o.replaceChildren();o.className='opts'+(q.type==='vf'?' vf':'');
+  if(q.type==='vf'){
+    for(const[t,l]of[[true,'Verdadero'],[false,'Falso']]){const b=document.createElement('button');b.className='op '+(t?'t':'f');b.textContent=l;b.dataset.v=t;b.onclick=()=>answer(b,t===q.a);o.append(b)}
+  }else{
+    shuffle([q.a,...q.w]).forEach((t,k)=>{const b=document.createElement('button');b.className='op';const i=document.createElement('i');i.textContent=LET[k];b.append(i,document.createTextNode(t));b.dataset.ok=t===q.a?1:'';b.onclick=()=>answer(b,t===q.a);o.append(b)});
+  }
+  $('fb').hidden=true;$('next').hidden=true;dots();$('pts').textContent=R.ok;
+}
+function dots(){$('dots').innerHTML=Array.from({length:10},(_,k)=>`<i class="${k<R.log.length?(R.log[k].ok?'ok':'bad'):k===R.i?'now':''}"></i>`).join('')}
+function answer(btn,ok){
+  if(R.done)return;R.done=true;const q=R.q;
+  const o=$('opts');o.classList.add('done');
+  if(q.type==='vf'){btn.classList.add(ok?'right':'wrong')}
+  else{for(const b of o.children)if(b.dataset.ok)b.classList.add('right');if(!ok)btn.classList.add('wrong')}
+  if(ok){R.ok++;S.tot++;save()}else{try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}}
+  const right=q.type==='vf'?(q.a?'Verdadero':'Falso'):q.a;
+  R.log.push({ok,q:q.q,a:right,vis:q.vis});
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');fb.replaceChildren();
+  const s=document.createElement('strong');s.textContent=ok?'¡Correcto!':(q.type==='vf'?'No, es '+right.toLowerCase()+'.':'No. Era '+right+'.');fb.append(s);
+  if(q.e){fb.append(document.createTextNode(q.e))}
+  $('pts').textContent=R.ok;dots();
+  const n=$('next');n.hidden=false;n.textContent=R.i===9?'Ver resultado':'Siguiente';
+  n.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('next').onclick=()=>{R.i++;if(R.i>=10)end();else ask()};
+$('quit').onclick=home;
+
+/* ---------- Final ---------- */
+const MSG=[[10,'¡Perfecto!'],[8,'¡Muy bien!'],[6,'Bien ahí'],[4,'Ni tan mal'],[0,'A seguir practicando']];
+function end(){
+  const prev=S.best[R.cat];const rec=prev==null||R.ok>prev;if(rec)S.best[R.cat]=R.ok;save();
+  $('eN').innerHTML='';$('eN').append(String(R.ok));const sm=document.createElement('small');sm.textContent='/10';$('eN').append(sm);
+  $('eT').textContent=MSG.find(m=>R.ok>=m[0])[1];
+  $('eS').textContent=CAT[R.cat].n+' · '+(rec&&prev!=null?'¡Nuevo récord!':'Récord: '+S.best[R.cat]+'/10');
+  const m=R.log.filter(l=>!l.ok);$('miss').hidden=!m.length;
+  $('missL').replaceChildren(...m.map(l=>{const li=document.createElement('li');const pre=l.vis.flag?flag(l.vis.flag)+' ':'';li.append(pre+l.q+' ');const sp=document.createElement('span');sp.textContent='→ '+l.a;li.append(sp);return li}));
+  show('end');
+}
+$('again').onclick=()=>start(R.cat);$('home2').onclick=home;$('mix').onclick=()=>start('mezcla');
+
+/* ---------- Instalación ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+let swOk=false;
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  try{navigator.serviceWorker.register('../sw.js').then(()=>{swOk=true;if(!standalone){$('inst').hidden=false;$('inst').innerHTML=ios?'<b>Para jugar sin conexión:</b> tocá Compartir y después «Agregar a inicio». Queda como una app y anda sin internet.':'<b>Para jugar sin conexión:</b> en el menú del navegador elegí «Instalar app» o «Agregar a la pantalla principal».'}}).catch(()=>{})}catch(e){}
+}
+
+home();
+}
+</script>
+</body>
+</html>
