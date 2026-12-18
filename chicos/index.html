@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sabelotodo</title>
+<meta name="claude:search" content="Juego de preguntas para chicos de 6 a 10 años, con rondas de 10 preguntas de opción múltiple y verdadero o falso. Tiene animales con dibujitos, cuentas, banderas y mapas fáciles, el cuerpo, el espacio y el mundo, y un botón que lee la pregunta en voz alta. Colores fuertes, botones grandes y estrellas al final de cada ronda; se instala y anda sin conexión.">
+<meta name="theme-color" content="#5b2be0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sabelotodo">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#5b2be0;--ink:#1d1640;--card:#fff;--soft:#6b6390;--ok:#14a05a;--bad:#ff8a1f;--yl:#ffd23f;--c:#ffd23f;--ci:#1d1640;
+--f:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(255,255,255,.1) 2px,transparent 0) 0 0/26px 26px;color:#fff;font:18px/1.45 var(--f);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:20px;min-height:52px}
+button:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{gap:18px}
+.logo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:6px}
+.logo h1{margin:0;font-size:clamp(40px,12vw,60px);line-height:.95;font-weight:900;letter-spacing:-.01em}
+.logo h1 span{color:var(--yl)}
+.tot{text-align:right;font-size:14px;line-height:1.25;flex:none}
+.tot b{display:block;font-size:26px;color:var(--yl)}
+.lead{margin:0;font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--c);color:var(--ci);border-radius:24px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:116px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .08s;position:relative;overflow:hidden}
+.tile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tile .pic{position:absolute;right:8px;bottom:4px;font-size:44px;line-height:1;opacity:.95}
+.tile b{font-size:22px;font-weight:900;line-height:1.1}
+.tile em{margin-top:auto;font-style:normal;font-size:14px;font-weight:800;letter-spacing:1px}
+.tile.big{grid-column:1/-1;min-height:96px}
+.ages{color:#fff;opacity:.85;font-weight:700;font-size:15px;text-decoration:none;align-self:flex-start;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+.inst{background:rgba(255,255,255,.14);border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.4}
+.inst b{color:var(--yl)}
+</style>
+<section class="wrap" id="home">
+  <a class="ages" href="../">← Cambiar edad</a>
+  <div class="logo"><h1>Sabelo&shy;todo<span>!</span></h1><div class="tot"><b id="hTot">0</b>estrellas</div></div>
+  <p class="lead">¿Qué querés jugar?</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="inst" id="inst" hidden></div>
+</section>
+
+<style>
+#game{gap:12px}
+.top{display:flex;align-items:center;gap:10px}
+.x{width:48px;height:48px;min-height:48px;border-radius:50%;background:rgba(255,255,255,.16);font-size:24px;line-height:1;flex:none}
+.dots{flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.dots i{height:10px;border-radius:5px;background:rgba(255,255,255,.22)}
+.dots i.ok{background:var(--yl)}.dots i.bad{background:rgba(255,255,255,.5)}.dots i.now{background:#fff}
+.pts{font-weight:900;font-size:22px;min-width:48px;text-align:right;color:var(--yl)}
+.card{background:var(--card);color:var(--ink);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 0 rgba(0,0,0,.22)}
+.band{background:var(--c) radial-gradient(circle at 1px 1px,rgba(255,255,255,.22) 2px,transparent 0) 0 0/20px 20px;color:var(--ci);position:relative;display:grid;place-items:center;min-height:170px}
+.chip{position:absolute;top:10px;left:12px;font-size:14px;font-weight:800;background:rgba(255,255,255,.9);color:var(--ink);padding:4px 12px;border-radius:999px;z-index:2}
+.say{position:absolute;top:8px;right:10px;z-index:2;background:rgba(255,255,255,.9);color:var(--ink);font-size:15px;font-weight:800;min-height:40px;padding:0 14px;border-radius:999px}
+.emo{font-size:clamp(110px,34vw,150px);line-height:1;padding:44px 0 14px;animation:pop .35s ease-out}
+.emo.count{font-size:clamp(40px,11vw,56px);line-height:1.25;padding:52px 18px 18px;text-align:center;max-width:100%;word-break:break-all}
+.emo.sum{font-size:clamp(56px,16vw,80px);font-weight:900;letter-spacing:.02em}
+#map{width:100%;aspect-ratio:4/3;display:block;background:#a9d8ee}
+#map path{fill:#f4ecd8;stroke:#8a8f99;stroke-width:.6;vector-effect:non-scaling-stroke}
+#map path.on{fill:#e5383b;stroke:#7a1214;stroke-width:1.4}
+#ring{fill:none;stroke:#e5383b;stroke-width:3;vector-effect:non-scaling-stroke}
+.body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.q{margin:0;font-size:clamp(22px,6vw,27px);font-weight:800;line-height:1.22}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+.op{background:#efeafe;border-radius:18px;min-height:64px;padding:10px 12px;font-weight:800;font-size:20px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;transition:background .15s,transform .08s}
+.opts.long .op{justify-content:flex-start;text-align:left;padding:10px 16px}
+.op:active{transform:scale(.97)}
+.vf .op{color:#fff;font-size:22px;min-height:76px}
+.vf .op.t{background:var(--ok)}.vf .op.f{background:#e5383b}
+.opts.done .op{pointer-events:none;opacity:.4}
+.opts.done .op.right{opacity:1;background:var(--ok);color:#fff}
+.opts.done .op.wrong{opacity:1;background:var(--bad);color:#fff}
+.vf.done .op.right,.vf.done .op.wrong{outline:4px solid var(--yl);outline-offset:-4px}
+.fb{border-radius:18px;padding:12px 14px;font-size:18px;line-height:1.4;animation:pop .3s ease-out}
+.fb.ok{background:#e3f6ec}.fb.bad{background:#fff0e0}
+.fb strong{display:block;font-size:22px}
+.fb.ok strong{color:var(--ok)}.fb.bad strong{color:#c25e00}
+.next{background:var(--yl);color:var(--ink);font-weight:900;font-size:21px;min-height:66px;width:100%;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+</style>
+<section class="wrap" id="game" hidden>
+  <div class="top"><button class="x" id="quit" aria-label="Salir">×</button><div class="dots" id="dots"></div><div class="pts" id="pts">0</div></div>
+  <article class="card">
+    <div class="band" id="band"><span class="chip" id="chip"></span><button class="say" id="say" hidden>Escuchar</button><div id="vis"></div></div>
+    <div class="body">
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </article>
+  <button class="next" id="next" hidden>Siguiente</button>
+</section>
+
+<style>
+#end{gap:16px;justify-content:center}
+.res{background:var(--card);color:var(--ink);border-radius:28px;padding:26px 20px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.22)}
+.stars{font-size:64px;line-height:1;letter-spacing:6px}
+.stars span{display:inline-block;animation:pop .4s ease-out both}
+.stars span.off{filter:grayscale(1);opacity:.3}
+.res .n{font-size:54px;font-weight:900;line-height:1;color:var(--bg);margin-top:10px}
+.res h2{margin:6px 0 2px;font-size:28px}
+.res p{margin:0;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row button{background:rgba(255,255,255,.16);font-weight:800;min-height:58px}
+</style>
+<section class="wrap" id="end" hidden>
+  <div class="res"><div class="stars" id="eStars"></div><div class="n" id="eN"></div><h2 id="eT"></h2><p id="eS"></p></div>
+  <button class="next" id="again">¡Otra ronda!</button>
+  <div class="row"><button id="home2">Elegir juego</button><button id="mix">Mezcla</button></div>
+</section>
+
+<script src="../geo.js"></script>
+<script>
+{
+/* ---------- Categorías ---------- */
+const CATS=[
+ ['mezcla','¡De todo!','🎲','#ffd23f','#1d1640','big'],
+ ['animales','Animales','🦁','#ff8a1f','#1d1640'],
+ ['numeros','Números','🔢','#20b45a','#fff'],
+ ['banderas','Banderas','🏁','#e5383b','#fff'],
+ ['mapas','Mapas','🗺️','#12a4a0','#fff'],
+ ['cuerpo','Mi cuerpo','💪','#e83f8d','#fff'],
+ ['espacio','El espacio','🚀','#1f3fbf','#fff'],
+ ['mundo','El mundo','🌎','#2b9bff','#fff'],
+ ['comida','Frutas y comida','🍉','#8bc34a','#1d1640']
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c[0],{id:c[0],n:c[1],p:c[2],c:c[3],i:c[4]}]));
+
+/* ---------- Datos ---------- */
+const ANIM=`🐘 Elefante,🦒 Jirafa,🦁 León,🐯 Tigre,🐻 Oso,🐼 Panda,🐨 Koala,🦘 Canguro,🐒 Mono,🦓 Cebra,🦛 Hipopótamo,🦏 Rinoceronte,🐊 Cocodrilo,🐢 Tortuga,🐍 Serpiente,🐸 Rana,🐧 Pingüino,🦉 Búho,🦅 Águila,🦜 Loro,🦩 Flamenco,🐬 Delfín,🐳 Ballena,🦈 Tiburón,🐙 Pulpo,🦀 Cangrejo,🐌 Caracol,🦋 Mariposa,🐝 Abeja,🐞 Vaquita de San Antonio,🐜 Hormiga,🕷️ Araña,🐄 Vaca,🐖 Chancho,🐑 Oveja,🐐 Cabra,🐎 Caballo,🐓 Gallo,🦆 Pato,🐇 Conejo,🐿️ Ardilla,🦔 Erizo,🦇 Murciélago,🐺 Lobo,🦊 Zorro,🐫 Camello,🦙 Llama,🦥 Perezoso,🦦 Nutria,🐈 Gato,🐕 Perro,🦌 Ciervo,🦭 Foca,🐿️ Ardilla`.split(',').map(s=>{const i=s.indexOf(' ');return{e:s.slice(0,i),n:s.slice(i+1)}}).filter((a,k,arr)=>arr.findIndex(b=>b.n===a.n)===k);
+const FOOD=`🍎 Manzana,🍌 Banana,🍇 Uvas,🍓 Frutilla,🍉 Sandía,🍊 Mandarina,🍋 Limón,🍍 Ananá,🥭 Mango,🍑 Durazno,🍒 Cerezas,🍐 Pera,🥝 Kiwi,🥥 Coco,🥑 Palta,🍅 Tomate,🥕 Zanahoria,🌽 Choclo,🥦 Brócoli,🥔 Papa,🧅 Cebolla,🍆 Berenjena,🥒 Pepino,🍄 Hongo,🍞 Pan,🧀 Queso,🥚 Huevo,🍕 Pizza,🍔 Hamburguesa,🌭 Pancho,🍟 Papas fritas,🍦 Helado,🍩 Dona,🍪 Galletita,🍰 Torta,🍫 Chocolate,🍿 Pochoclo,🥛 Leche,🍯 Miel`.split(',').map(s=>{const i=s.indexOf(' ');return{e:s.slice(0,i),n:s.slice(i+1)}});
+// iso|país
+const FL=`ar|Argentina,uy|Uruguay,cl|Chile,br|Brasil,pe|Perú,bo|Bolivia,py|Paraguay,co|Colombia,ve|Venezuela,ec|Ecuador,mx|México,us|Estados Unidos,ca|Canadá,cu|Cuba,es|España,fr|Francia,it|Italia,de|Alemania,gb|Reino Unido,pt|Portugal,nl|Países Bajos,ch|Suiza,se|Suecia,gr|Grecia,ie|Irlanda,jp|Japón,cn|China,kr|Corea del Sur,in|India,tr|Turquía,au|Australia,nz|Nueva Zelanda,za|Sudáfrica,eg|Egipto,ru|Rusia`.split(',').map(s=>{const[i,n]=s.split('|');return{i,n}});
+const MAPL=['ar','br','cl','pe','bo','co','ve','mx','us','ca','es','fr','it','de','gb','ru','cn','in','jp','au','eg','za','sa','tr','mn','kz','dz','ng','cd','id'].map(i=>({i,n:{sa:'Arabia Saudita',mn:'Mongolia',kz:'Kazajistán',dz:'Argelia',ng:'Nigeria',cd:'Congo',id:'Indonesia'}[i]||FL.find(f=>f.i===i).n}));
+
+// cat|pregunta|correcta|incorrecta|incorrecta|incorrecta|explicación
+const MC=`animales|¿Cuál es el animal más grande del mundo?|La ballena azul|El elefante|La jirafa|El tiburón|¡Es más grande que cualquier dinosaurio!
+animales|¿Qué animal tiene el cuello más largo?|La jirafa|El camello|El caballo|El avestruz|Su cuello mide casi dos metros.
+animales|¿Cuántas patas tiene una araña?|8|6|4|10|Por eso no es un insecto.
+animales|¿Cuántas patas tiene una hormiga?|6|8|4|10|Todos los insectos tienen 6 patas.
+animales|¿Qué come la vaca?|Pasto|Carne|Pescado|Insectos|Y después lo rumia: lo vuelve a masticar.
+animales|¿Qué come el panda?|Bambú|Pescado|Hamburguesas|Miel|Come bambú casi todo el día.
+animales|¿Qué animal hace la miel?|La abeja|La mariposa|La hormiga|La mosca|La hace con el néctar de las flores.
+animales|¿En qué se convierte una oruga?|En mariposa|En abeja|En araña|En caracol|Primero arma un capullo y adentro cambia.
+animales|¿En qué se convierte un renacuajo?|En rana|En pez|En tortuga|En pato|Le salen patas y se le va la cola.
+animales|¿Cómo se llama el hijito de la vaca?|Ternero|Potrillo|Cordero|Cachorro|
+animales|¿Cómo se llama el hijito del caballo?|Potrillo|Ternero|Lechón|Pollito|
+animales|¿Cómo se llama el hijito de la oveja?|Cordero|Cabrito|Ternero|Potrillo|
+animales|¿Cuál es el animal más rápido corriendo?|El guepardo|El caballo|El conejo|El perro|Corre más rápido que un auto en la ciudad.
+animales|¿Dónde vive el pingüino emperador?|En la Antártida|En el desierto|En la selva|En la ciudad|Donde hace muchísimo frío.
+animales|¿Qué animal duerme colgado cabeza abajo?|El murciélago|El búho|El loro|El gato|Se agarra con las patas de atrás.
+animales|¿Qué animal lleva su casita en la espalda?|El caracol|El conejo|El perro|El pato|Cuando se asusta, se mete adentro.
+animales|¿Qué animal cambia de color para esconderse?|El camaleón|El elefante|La vaca|El gato|También mueve cada ojo para un lado distinto.
+animales|¿Con qué respiran los peces debajo del agua?|Con branquias|Con la nariz|Con las aletas|Con la cola|Sacan el aire que hay en el agua.
+animales|¿Qué animal guarda a su bebé en una bolsa?|El canguro|El oso|El león|El delfín|La bolsa está en la panza de la mamá.
+animales|¿Qué animal es el rey de la selva en los cuentos?|El león|El ratón|La tortuga|El pato|Aunque en realidad vive en la sabana.
+animales|¿Cuántas jorobas tiene el dromedario?|1|2|3|Ninguna|El camello tiene dos.
+cuerpo|¿Con qué parte del cuerpo olemos?|La nariz|Los ojos|Las orejas|Las manos|
+cuerpo|¿Qué parte del cuerpo bombea la sangre?|El corazón|La panza|Los pulmones|El cerebro|Late todo el tiempo, ¡también cuando dormís!
+cuerpo|¿Con qué respiramos?|Con los pulmones|Con el corazón|Con la panza|Con los pies|
+cuerpo|¿Con qué pensamos?|Con el cerebro|Con el corazón|Con los codos|Con la panza|Está dentro de la cabeza.
+cuerpo|¿Cuántos dedos hay en las dos manos?|10|5|8|20|
+cuerpo|¿Cuántos dientes de leche tienen los chicos?|20|32|10|50|Después salen los definitivos: 32.
+cuerpo|¿Cuántos sentidos tenemos?|5|3|7|10|Vista, oído, olfato, gusto y tacto.
+cuerpo|¿Con qué sentimos los sabores?|Con la lengua|Con las orejas|Con el pelo|Con las uñas|
+cuerpo|¿Qué hueso protege el cerebro?|El cráneo|La rodilla|El codo|El dedo|Es como un casco natural.
+cuerpo|¿Qué sale cuando nos lastimamos?|Sangre|Leche|Agua de mar|Jugo|
+espacio|¿Cuál es la estrella más cercana a la Tierra?|El Sol|La Luna|Marte|Una nube|¡El Sol es una estrella!
+espacio|¿Qué planeta tiene anillos muy famosos?|Saturno|Marte|Venus|La Tierra|
+espacio|¿Cuál es el planeta más grande?|Júpiter|La Tierra|Marte|Mercurio|Entran más de mil Tierras adentro.
+espacio|¿Qué planeta es de color rojo?|Marte|Venus|Neptuno|Júpiter|Su suelo está oxidado, como un clavo viejo.
+espacio|¿Cuántos planetas hay en el sistema solar?|8|5|12|100|
+espacio|¿En qué planeta vivimos?|La Tierra|Marte|Saturno|La Luna|
+espacio|¿Quién fue el primero en caminar en la Luna?|Neil Armstrong|Cristóbal Colón|Lionel Messi|Albert Einstein|Fue en 1969.
+espacio|¿Qué da vueltas alrededor de la Tierra?|La Luna|El Sol|Marte|Júpiter|
+espacio|¿Qué usan los astronautas para respirar en el espacio?|Un traje con aire|Nada|Un paraguas|Un sombrero|En el espacio no hay aire para respirar.
+espacio|¿Cuándo se ven las estrellas?|De noche|Al mediodía|Nunca|Solo en verano|De día también están, pero el Sol no deja verlas.
+mundo|¿Cuál es el océano más grande?|Pacífico|Atlántico|Índico|Ártico|
+mundo|¿Cuál es la montaña más alta del mundo?|El Everest|El Aconcagua|El Fuji|El Mont Blanc|Está en Asia.
+mundo|¿Cuál es la montaña más alta de América?|El Aconcagua|El Everest|El Kilimanjaro|El Fuji|Está en Mendoza, Argentina.
+mundo|¿En qué país están las pirámides más famosas?|Egipto|México|Perú|China|
+mundo|¿En qué país está la Torre Eiffel?|Francia|Italia|España|Japón|Está en París.
+mundo|¿En qué país viven los canguros?|Australia|Brasil|Canadá|Japón|
+mundo|¿Qué idioma se habla en Brasil?|Portugués|Español|Inglés|Francés|
+mundo|¿Qué hay en el Polo Sur?|La Antártida, toda de hielo|Una selva|Un desierto de arena|Una ciudad grande|
+mundo|¿Cuántos días tiene una semana?|7|5|10|12|
+mundo|¿Cuántos meses tiene un año?|12|10|7|30|
+mundo|¿En qué estación hace más frío?|Invierno|Verano|Primavera|Otoño|
+mundo|¿Qué necesitan las plantas para crecer?|Agua y sol|Chocolate|Solo arena|Oscuridad|
+mundo|¿Qué color sale de mezclar azul y amarillo?|Verde|Violeta|Naranja|Rosa|
+mundo|¿Qué color sale de mezclar rojo y amarillo?|Naranja|Verde|Violeta|Celeste|
+mundo|¿Qué color sale de mezclar rojo y azul?|Violeta|Verde|Naranja|Amarillo|
+mundo|¿Cuál es la capital de Argentina?|Buenos Aires|Córdoba|Rosario|Mendoza|
+mundo|¿Cuál es el río más largo de América?|Amazonas|Paraná|Nilo|Misisipi|El Nilo está en África.
+comida|¿De dónde sale la leche que tomamos?|De la vaca|De la gallina|Del árbol|Del mar|
+comida|¿De dónde salen los huevos que comemos?|De la gallina|De la vaca|De la oveja|Del cerdo|
+comida|¿Con qué se hace el pan?|Con harina|Con arena|Con leche|Con chocolate|La harina sale del trigo.
+comida|¿Qué fruta es amarilla y larga?|Banana|Frutilla|Uva|Manzana|
+comida|¿Qué verdura comen los conejos en los dibujos?|Zanahoria|Brócoli|Papa|Cebolla|
+comida|¿De qué se hace el chocolate?|Del cacao|Del café|De la zanahoria|Del maíz|El cacao es una semilla.
+comida|¿Qué fruta es verde por fuera y roja por dentro?|Sandía|Banana|Naranja|Pera|
+comida|¿Qué fruta se usa para hacer el dulce de membrillo?|Membrillo|Frutilla|Manzana|Banana|¡Por eso se llama así!
+comida|¿De qué está hecho el pochoclo?|De maíz|De arroz|De papa|De trigo|El grano explota con el calor.
+comida|¿De dónde sale la miel?|De las abejas|De las vacas|De los árboles|De las flores directo|Las abejas la hacen con el néctar de las flores.`.split('\n').map(l=>{const p=l.split('|');return{cat:p[0],q:p[1],a:p[2],w:p.slice(3,6),e:p[6]||''}});
+
+// cat|afirmación|V/F|explicación
+const VF=`animales|Los delfines son peces.|F|Son mamíferos: respiran aire, como nosotros.
+animales|Los pingüinos pueden volar.|F|No vuelan, pero nadan rapidísimo.
+animales|Las ballenas respiran aire.|V|Por eso suben a la superficie.
+animales|El pulpo tiene 8 brazos.|V|¡Y tres corazones!
+animales|Los murciélagos son pájaros.|F|Son mamíferos que vuelan.
+animales|Las tortugas ponen huevos.|V|Los entierran en la arena.
+animales|Las vacas toman leche de chocolate.|F|¡Eso es un chiste! Toman agua.
+cuerpo|El corazón está en la panza.|F|Está en el pecho, un poquito a la izquierda.
+cuerpo|Los huesos crecen cuando crecemos.|V|Por eso vamos siendo más altos.
+cuerpo|Tenemos dos ojos.|V|
+cuerpo|Dormir ayuda a crecer.|V|Mientras dormimos, el cuerpo trabaja para crecer.
+espacio|La Luna tiene luz propia.|F|Brilla porque le da la luz del Sol.
+espacio|El Sol es una estrella.|V|Es la estrella más cercana a nosotros.
+espacio|En el espacio se puede respirar sin traje.|F|No hay aire: hace falta un traje especial.
+espacio|La Tierra es redonda.|V|Es casi una pelota.
+mundo|El agua del mar es salada.|V|
+mundo|El hielo es agua congelada.|V|Cuando hace mucho frío, el agua se vuelve hielo.
+mundo|El arcoíris tiene 7 colores.|V|Rojo, naranja, amarillo, verde, celeste, azul y violeta.
+mundo|En la Antártida hace mucho calor.|F|Es el lugar más frío del mundo.
+comida|La papa crece debajo de la tierra.|V|
+comida|El tomate crece en el mar.|F|Crece en una planta, en la huerta.
+comida|Las frutillas tienen semillitas por fuera.|V|Tienen unas 200.`.split('\n').map(l=>{const p=l.split('|');return{cat:p[0],q:p[1],a:p[2]==='V',e:p[3]||''}});
+
+/* ---------- Utilidades ---------- */
+const rnd=a=>a[Math.random()*a.length|0];
+const ri=(a,b)=>a+(Math.random()*(b-a+1)|0);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(n,a)=>shuffle(a).slice(0,n);
+const flag=i=>String.fromCodePoint(...[...i.toUpperCase()].map(c=>0x1F1E6+c.charCodeAt(0)-65));
+const coin=()=>Math.random()<.5;
+const G=typeof GEO!=='undefined'?Object.fromEntries(GEO.filter(g=>g[0]).map(g=>[g[0],g])):{};
+const MAPC=MAPL.filter(x=>G[x.i]);
+function numOpts(a){const s=new Set([a]);while(s.size<4){const d=a+ri(-3,3);if(d>=0&&d!==a)s.add(d)}return[...s].slice(1).map(String)}
+
+/* ---------- Generadores ---------- */
+const mc=o=>Object.assign({type:'mc'},o), vf=o=>Object.assign({type:'vf'},o);
+const pic=(L,cat,q)=>()=>{const x=rnd(L);return mc({key:cat+x.n,cat,vis:{emo:x.e},q,say:q,a:x.n,w:pick(3,L.filter(o=>o!==x)).map(o=>o.n)})};
+const GEN={
+ animal:pic(ANIM,'animales','¿Qué animal es?'),
+ food:pic(FOOD,'comida','¿Qué es esto?'),
+ flagMC(){const x=rnd(FL);return mc({key:'f'+x.i,cat:'banderas',vis:{flag:x.i},q:'¿De qué país es esta bandera?',a:x.n,w:pick(3,FL.filter(o=>o!==x)).map(o=>o.n)})},
+ flagVF(){const x=rnd(FL),t=coin(),s=t?x:rnd(FL.filter(o=>o!==x));return vf({key:'fv'+x.i,cat:'banderas',vis:{flag:s.i},q:`Esta es la bandera de ${x.n}.`,a:t,e:t?'':`Es la de ${s.n}.`})},
+ mapMC(){const x=rnd(MAPC);return mc({key:'m'+x.i,cat:'mapas',vis:{map:x.i},q:'¿Qué país está pintado de rojo?',a:x.n,w:pick(3,MAPC.filter(o=>o!==x)).map(o=>o.n)})},
+ count(){const x=rnd([...ANIM,...FOOD]),n=ri(2,9);return mc({key:'c'+x.e+n,cat:'numeros',vis:{count:x.e.repeat(n)},q:'¿Cuántos hay?',a:String(n),w:numOpts(n)})},
+ add(){const a=ri(1,10),b=ri(1,10);return mc({key:'a'+a+'+'+b,cat:'numeros',vis:{sum:`${a} + ${b}`},q:`¿Cuánto es ${a} más ${b}?`,a:String(a+b),w:numOpts(a+b)})},
+ sub(){const a=ri(5,20),b=ri(1,a-1);return mc({key:'s'+a+'-'+b,cat:'numeros',vis:{sum:`${a} − ${b}`},q:`¿Cuánto es ${a} menos ${b}?`,a:String(a-b),w:numOpts(a-b)})},
+ mul(){const a=rnd([2,3,5,10]),b=ri(1,10);return mc({key:'x'+a+'*'+b,cat:'numeros',vis:{sum:`${a} × ${b}`},q:`¿Cuánto es ${a} por ${b}?`,a:String(a*b),w:numOpts(a*b)})},
+ shape(){const s=rnd([['triángulo',3,'🔺'],['cuadrado',4,'🟦'],['rectángulo',4,'▭'],['pentágono',5,'⬟'],['hexágono',6,'⬢']]);return mc({key:'sh'+s[0],cat:'numeros',vis:{emo:s[2]},q:`¿Cuántos lados tiene un ${s[0]}?`,a:String(s[1]),w:numOpts(s[1])})},
+ bigger(){const a=ri(1,99);let b=ri(1,99);while(b===a)b=ri(1,99);return mc({key:'b'+a+'-'+b,cat:'numeros',vis:{sum:`${a} · ${b}`},q:`¿Cuál número es más grande?`,a:String(Math.max(a,b)),w:[String(Math.min(a,b))],two:1})}
+};
+const cur=(cat,kind)=>()=>{const L=(kind==='mc'?MC:VF).filter(o=>o.cat===cat),o=rnd(L);
+  return kind==='mc'?mc({key:'m'+o.q,cat,vis:{emo:CAT[cat].p},q:o.q,a:o.a,w:o.w,e:o.e}):vf({key:'v'+o.q,cat,vis:{emo:CAT[cat].p},q:o.q,a:o.a,e:o.e})};
+const W=(f,n)=>Array(n).fill(f);
+const PLAN={
+ animales:[...W(GEN.animal,2),...W(cur('animales','mc'),2),cur('animales','vf')],
+ numeros:[GEN.count,GEN.count,GEN.add,GEN.add,GEN.sub,GEN.mul,GEN.shape,GEN.bigger],
+ banderas:[...W(GEN.flagMC,3),GEN.flagVF],
+ mapas:[GEN.mapMC],
+ cuerpo:[...W(cur('cuerpo','mc'),2),cur('cuerpo','vf')],
+ espacio:[...W(cur('espacio','mc'),2),cur('espacio','vf')],
+ mundo:[...W(cur('mundo','mc'),3),cur('mundo','vf')],
+ comida:[...W(GEN.food,2),cur('comida','mc'),cur('comida','vf')]
+};
+const seen=new Set();
+function makeQ(cat){
+  for(let n=0;n<40;n++){const c=cat==='mezcla'?rnd(Object.keys(PLAN)):cat;const q=rnd(PLAN[c])();if(!seen.has(q.key)){seen.add(q.key);if(seen.size>300)seen.clear();return q}}
+  return rnd(PLAN[cat==='mezcla'?'animales':cat])();
+}
+
+/* ---------- Estado ---------- */
+let S={stars:0,best:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sabelotodo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sabelotodo',JSON.stringify(S))}catch(e){}};
+let R=null;
+const $=id=>document.getElementById(id);
+const show=id=>{for(const s of ['home','game','end'])$(s).hidden=s!==id;scrollTo(0,0);stopSay()};
+
+/* ---------- Voz ---------- */
+const canSay='speechSynthesis' in window;
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/es[-_](AR|US|MX|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
+if(canSay){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function say(t){if(!canSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?.lang||'es-AR';if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function stopSay(){try{canSay&&speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- Inicio ---------- */
+const starsFor=n=>n>=9?3:n>=6?2:n>=3?1:0;
+function home(){
+  $('hTot').textContent=S.stars;
+  $('tiles').innerHTML=CATS.map(([id,n,p,c,i,big])=>{const b=S.best[id];return`<button class="tile${big?' big':''}" data-c="${id}" style="--c:${c};--ci:${i}"><b>${n}</b><em>${b==null?'¡Nuevo!':'★'.repeat(starsFor(b))+'☆'.repeat(3-starsFor(b))}</em><span class="pic">${p}</span></button>`}).join('');
+  show('home');
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)start(b.dataset.c)});
+
+/* ---------- Mapa ---------- */
+let mapSvg=null;
+function mapEl(){
+  if(mapSvg)return mapSvg;
+  const ns='http://www.w3.org/2000/svg';
+  mapSvg=document.createElementNS(ns,'svg');mapSvg.id='map';mapSvg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  for(const g of GEO){const p=document.createElementNS(ns,'path');p.setAttribute('d',g[1]);if(g[0])p.dataset.i=g[0];mapSvg.append(p)}
+  const r=document.createElementNS(ns,'circle');r.id='ring';mapSvg.append(r);return mapSvg;
+}
+function drawMap(i){
+  const s=mapEl(),[x0,y0,x1,y1]=G[i][2],w=x1-x0,h=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const Wd=Math.max(w*3.6,h*3.6*4/3,300),H=Wd*3/4;
+  s.setAttribute('viewBox',`${cx-Wd/2} ${cy-H/2} ${Wd} ${H}`);
+  s.querySelector('.on')?.classList.remove('on');
+  const p=s.querySelector(`path[data-i="${i}"]`);p.classList.add('on');s.insertBefore(p,s.querySelector('#ring'));
+  s.querySelector('#ring').style.display='none';return s;
+}
+
+/* ---------- Juego ---------- */
+function start(cat){R={cat,i:0,ok:0,log:[],q:null,done:false};show('game');ask()}
+function ask(){
+  const q=R.q=makeQ(R.cat);R.done=false;const c=CAT[q.cat];
+  $('band').style.setProperty('--c',c.c);$('band').style.setProperty('--ci',c.i);$('chip').textContent=c.n;
+  const v=$('vis');v.replaceChildren();v.className='';v.style.width='';
+  if(q.vis.flag){v.className='emo';v.textContent=flag(q.vis.flag)}
+  else if(q.vis.map&&G[q.vis.map]){v.append(drawMap(q.vis.map));v.style.width='100%'}
+  else if(q.vis.count){v.className='emo count';v.textContent=q.vis.count}
+  else if(q.vis.sum){v.className='emo sum';v.textContent=q.vis.sum}
+  else{v.className='emo';v.textContent=q.vis.emo||'?'}
+  $('q').textContent=q.q;
+  const o=$('opts');o.replaceChildren();
+  if(q.type==='vf'){
+    o.className='opts vf';
+    for(const[t,l]of[[true,'Verdadero'],[false,'Falso']]){const b=document.createElement('button');b.className='op '+(t?'t':'f');b.textContent=l;b.onclick=()=>answer(b,t===q.a);o.append(b)}
+  }else{
+    const all=shuffle([q.a,...q.w]);
+    o.className='opts'+(all.some(t=>t.length>14)?' long':'');
+    for(const t of all){const b=document.createElement('button');b.className='op';b.textContent=t;b.dataset.ok=t===q.a?1:'';b.onclick=()=>answer(b,t===q.a);o.append(b)}
+  }
+  $('say').hidden=!canSay;
+  $('fb').hidden=true;$('next').hidden=true;dots();$('pts').textContent=R.ok;
+}
+function speakQ(){const q=R.q;let t=q.q;if(q.type==='vf')t+=' ¿Verdadero o falso?';else t+=' '+[...$('opts').children].map(b=>b.textContent).join(', ')+'.';say(t)}
+$('say').onclick=speakQ;
+function dots(){$('dots').innerHTML=Array.from({length:10},(_,k)=>`<i class="${k<R.log.length?(R.log[k]?'ok':'bad'):k===R.i?'now':''}"></i>`).join('')}
+const YES=['¡Muy bien!','¡Genial!','¡Bravo!','¡Excelente!','¡Sos un genio!','¡Correcto!'];
+function answer(btn,ok){
+  if(R.done)return;R.done=true;const q=R.q,o=$('opts');o.classList.add('done');
+  if(q.type==='vf')btn.classList.add(ok?'right':'wrong');
+  else{for(const b of o.children)if(b.dataset.ok)b.classList.add('right');if(!ok)btn.classList.add('wrong')}
+  if(ok)R.ok++;R.log.push(ok);
+  const right=q.type==='vf'?(q.a?'verdadero':'falso'):q.a;
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');fb.replaceChildren();
+  const s=document.createElement('strong');s.textContent=ok?rnd(YES):'¡Casi! Era '+right+'.';fb.append(s);
+  if(q.e)fb.append(document.createTextNode(q.e));
+  $('pts').textContent=R.ok;dots();
+  const n=$('next');n.hidden=false;n.textContent=R.i===9?'¡Ver mis estrellas!':'Siguiente';
+  n.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('next').onclick=()=>{stopSay();R.i++;if(R.i>=10)end();else ask()};
+$('quit').onclick=home;
+
+/* ---------- Final ---------- */
+function end(){
+  const st=starsFor(R.ok),prev=S.best[R.cat];
+  if(prev==null||R.ok>prev)S.best[R.cat]=R.ok;S.stars+=st;save();
+  $('eStars').innerHTML=[0,1,2].map(k=>`<span class="${k<st?'':'off'}" style="animation-delay:${k*.18}s">⭐</span>`).join('');
+  $('eN').textContent=R.ok+' de 10';
+  $('eT').textContent=['¡A seguir practicando!','¡Bien!','¡Muy bien!','¡Increíble!'][st];
+  $('eS').textContent=st?`Ganaste ${st} ${st>1?'estrellas':'estrella'}.`:'Con 3 respuestas buenas ganás una estrella.';
+  show('end');
+}
+$('again').onclick=()=>start(R.cat);$('home2').onclick=home;$('mix').onclick=()=>start('mezcla');
+
+/* ---------- Instalación ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  try{navigator.serviceWorker.register('../sw.js').then(()=>{if(!standalone){$('inst').hidden=false;$('inst').innerHTML=ios?'<b>Para jugar sin internet:</b> tocá Compartir y después «Agregar a inicio».':'<b>Para jugar sin internet:</b> en el menú del navegador elegí «Instalar app» o «Agregar a la pantalla principal».'}}).catch(()=>{})}catch(e){}
+}
+
+home();
+}
+</script>
+</body>
+</html>
