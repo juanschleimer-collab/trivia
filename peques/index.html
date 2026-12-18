@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peques</title>
+<meta name="claude:search" content="Juego para chicos de 2 a 5 años que todavía no leen: una voz dice la pregunta y se responde tocando dibujos grandes. Animales, sonidos de animales, colores, formas, contar hasta cinco y frutas. Si se equivocan, prueban otra vez; al final siempre ganan estrellas.">
+<meta name="theme-color" content="#e8590c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trivia">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#e8590c;--ink:#2a1606;--yl:#ffd23f;--ok:#14a05a;--f:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 2.5px,transparent 0) 0 0/30px 30px;color:#fff;font:20px/1.4 var(--f);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:26px;min-height:56px}
+button:focus-visible{outline:4px solid var(--yl);outline-offset:2px}
+a{color:#fff}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{gap:16px}
+.ages{color:#fff;opacity:.9;font-weight:700;font-size:16px;text-decoration:none;align-self:flex-start;min-height:44px;display:inline-flex;align-items:center}
+.logo h1{margin:0;font-size:clamp(52px,16vw,76px);line-height:.95;font-weight:900}
+.logo h1 span{color:var(--yl)}
+.logo p{margin:4px 0 0;font-size:19px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{background:#fff;color:var(--ink);border-radius:28px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:150px;box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .08s}
+.tile:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tile .pic{font-size:64px;line-height:1.1}
+.tile b{font-size:21px;font-weight:900}
+.tile.big{grid-column:1/-1;min-height:110px;flex-direction:row;gap:14px;background:var(--yl)}
+.stars{color:var(--yl);font-size:18px;font-weight:900}
+.inst{background:rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.4}
+.inst b{color:var(--yl)}
+</style>
+<section class="wrap" id="home">
+  <a class="ages" href="../">← Cambiar edad</a>
+  <div class="logo"><h1>Peques<span>!</span></h1><p>Para 2 a 5 años. Escuchá y tocá el dibujo.</p></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="stars" id="hStars"></div>
+  <div class="inst" id="inst" hidden></div>
+</section>
+
+<style>
+#game{gap:14px}
+.top{display:flex;align-items:center;gap:10px}
+.x{width:52px;height:52px;min-height:52px;border-radius:50%;background:rgba(255,255,255,.2);font-size:26px;line-height:1;flex:none}
+.dots{flex:1;display:flex;gap:6px;justify-content:center}
+.dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3);font-style:normal;font-size:14px;display:grid;place-items:center}
+.dots i.ok{background:var(--yl)}.dots i.now{background:#fff}
+.say{background:#fff;color:var(--ink);font-weight:900;font-size:18px;padding:0 16px;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.say.on{animation:bounce .6s ease-in-out infinite}
+.prompt{background:#fff;color:var(--ink);border-radius:30px;padding:16px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.prompt .vis{font-size:clamp(46px,13vw,64px);line-height:1.2;letter-spacing:4px;min-height:0}
+.prompt .vis:empty{display:none}
+.prompt p{margin:6px 0 0;font-size:clamp(24px,7vw,32px);font-weight:900;line-height:1.15}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1;align-content:start}
+.op{background:#fff;border-radius:30px;min-height:clamp(120px,36vw,170px);display:grid;place-items:center;font-size:clamp(70px,22vw,104px);line-height:1;color:var(--ink);box-shadow:0 7px 0 rgba(0,0,0,.22);animation:pop .3s ease-out both;transition:transform .08s}
+.op:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.op.num{font-weight:900;font-size:clamp(64px,20vw,96px)}
+.op .dot{width:62%;aspect-ratio:1;border-radius:50%;border:4px solid rgba(0,0,0,.15)}
+.op svg{width:62%;height:auto}
+.op.no{animation:shake .4s;opacity:.35;pointer-events:none}
+.op.yes{background:var(--ok);color:#fff;transform:scale(1.04);box-shadow:0 0 0 6px var(--yl)}
+.grid.done .op:not(.yes){opacity:.3;pointer-events:none}
+.yay{text-align:center;font-size:34px;font-weight:900;color:var(--yl);animation:pop .35s ease-out}
+.next{background:var(--yl);color:var(--ink);font-weight:900;font-size:24px;min-height:74px;width:100%;box-shadow:0 7px 0 rgba(0,0,0,.25)}
+</style>
+<section class="wrap" id="game" hidden>
+  <div class="top"><button class="x" id="quit" aria-label="Salir">×</button><div class="dots" id="dots"></div><button class="say" id="say">Escuchar</button></div>
+  <div class="prompt"><div class="vis" id="vis"></div><p id="q"></p></div>
+  <div class="grid" id="grid"></div>
+  <div class="yay" id="yay" hidden></div>
+  <button class="next" id="next" hidden>Siguiente →</button>
+</section>
+
+<style>
+#end{gap:18px;justify-content:center;text-align:center}
+.big-stars{font-size:76px;line-height:1.1}
+.big-stars span{display:inline-block;animation:pop .45s ease-out both}
+#end h2{margin:0;font-size:40px}
+</style>
+<section class="wrap" id="end" hidden>
+  <div class="big-stars" id="eStars"></div>
+  <h2 id="eT">¡Muy bien!</h2>
+  <button class="next" id="again">¡Otra vez!</button>
+  <button class="next" id="home2" style="background:#fff">Elegir otro juego</button>
+</section>
+
+<script>
+{
+const N=8; // preguntas por ronda
+/* ---------- Datos ---------- */
+const AN=`🐶 el perro,🐱 el gato,🐮 la vaca,🐷 el chancho,🐑 la oveja,🐴 el caballo,🐔 la gallina,🦆 el pato,🐰 el conejo,🐭 el ratón,🐸 la rana,🐵 el mono,🦁 el león,🐯 el tigre,🐻 el oso,🐼 el panda,🐘 el elefante,🦒 la jirafa,🦓 la cebra,🐢 la tortuga,🐟 el pez,🐙 el pulpo,🐬 el delfín,🐧 el pingüino,🦋 la mariposa,🐝 la abeja,🐞 la vaquita de San Antonio,🐌 el caracol,🦉 el búho,🐊 el cocodrilo`.split(',').map(s=>{const i=s.indexOf(' ');return{e:s.slice(0,i),n:s.slice(i+1)}});
+const FR=`🍎 la manzana,🍌 la banana,🍇 las uvas,🍓 la frutilla,🍉 la sandía,🍊 la naranja,🍋 el limón,🍍 el ananá,🍒 las cerezas,🍐 la pera,🥕 la zanahoria,🌽 el choclo,🍞 el pan,🧀 el queso,🥚 el huevo,🍦 el helado,🍪 la galletita,🍰 la torta`.split(',').map(s=>{const i=s.indexOf(' ');return{e:s.slice(0,i),n:s.slice(i+1)}});
+const SOUND=[['🐮','muuu'],['🐶','guau guau'],['🐱','miau'],['🦆','cuac cuac'],['🐑','beee'],['🐓','quiquiriquí'],['🐷','oinc oinc'],['🦁','grrr'],['🐸','croac croac'],['🐝','bzzz'],['🦉','uuu uuu'],['🐤','pío pío']];
+const COL=[['rojo','#e5383b'],['azul','#1e5bff'],['amarillo','#ffd23f'],['verde','#20b45a'],['naranja','#ff8a1f'],['violeta','#8a4fff'],['rosa','#ff7eb6'],['negro','#1d1d1d'],['blanco','#ffffff'],['marrón','#8b5a2b']];
+const SH={
+ 'el círculo':'<circle cx="50" cy="50" r="42"/>',
+ 'el cuadrado':'<rect x="10" y="10" width="80" height="80" rx="4"/>',
+ 'el triángulo':'<path d="M50 8 94 90H6z"/>',
+ 'la estrella':'<path d="M50 5l13 29 32 3-24 21 7 32-28-16-28 16 7-32L5 37l32-3z"/>',
+ 'el corazón':'<path d="M50 90S6 62 6 34C6 18 18 8 31 8c9 0 16 5 19 12 3-7 10-12 19-12 13 0 25 10 25 26 0 28-44 56-44 56z"/>',
+ 'el rectángulo':'<rect x="4" y="26" width="92" height="48" rx="4"/>'
+};
+const SHC=['#e5383b','#1e5bff','#20b45a','#8a4fff','#ff8a1f','#e83f8d'];
+const CNT=[['🍎','manzanas'],['⭐','estrellas'],['⚽','pelotas'],['🐤','pollitos'],['🎈','globos'],['🌸','flores'],['🚗','autitos'],['🐟','pescaditos']];
+const SIZE=[['🐘','el elefante','🐭','el ratón'],['🐳','la ballena','🐟','el pez'],['🦒','la jirafa','🐱','el gato'],['🐴','el caballo','🐜','la hormiga'],['🐻','el oso','🐤','el pollito'],['🦕','el dinosaurio','🐰','el conejo']];
+
+const CATS=[
+ ['mezcla','¡De todo!','🎲','big'],
+ ['animales','Animales','🐶'],
+ ['sonidos','¿Quién hace…?','🐮'],
+ ['colores','Colores','🎨'],
+ ['formas','Formas','⭐'],
+ ['contar','Contar','🔢'],
+ ['frutas','Frutas y comida','🍓'],
+ ['tamanos','Grande y chico','🐘']
+];
+
+/* ---------- Utilidades ---------- */
+const rnd=a=>a[Math.random()*a.length|0];
+const ri=(a,b)=>a+(Math.random()*(b-a+1)|0);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(n,a)=>shuffle(a).slice(0,n);
+const noArt=s=>s.replace(/^(el|la|los|las) /,'');
+
+/* ---------- Generadores: cada opción es {html, ok, label} ---------- */
+const G={
+ animales(){const x=rnd(AN);return{key:'a'+x.e,q:`¿Dónde está ${x.n}?`,vis:'',opts:shuffle([x,...pick(3,AN.filter(o=>o!==x))]).map(o=>({t:o.e,ok:o===x})),yes:`¡Sí! Es ${x.n}.`}},
+ sonidos(){const x=rnd(SOUND);return{key:'s'+x[0],q:`¿Quién hace «${x[1]}»?`,vis:'',opts:shuffle([x,...pick(3,SOUND.filter(o=>o!==x))]).map(o=>({t:o[0],ok:o===x})),yes:`¡Sí! ¡${x[1]}!`}},
+ colores(){const x=rnd(COL);return{key:'c'+x[0],q:`¿Cuál es el ${x[0]}?`,vis:'',opts:shuffle([x,...pick(3,COL.filter(o=>o!==x))]).map(o=>({h:`<span class="dot" style="background:${o[1]}"></span>`,ok:o===x,l:o[0]})),yes:`¡Sí! Es ${x[0]}.`}},
+ formas(){const ks=Object.keys(SH),k=rnd(ks),cs=shuffle(SHC);return{key:'f'+k,q:`¿Dónde está ${k}?`,vis:'',opts:shuffle([k,...pick(3,ks.filter(o=>o!==k))]).map((o,i)=>({h:`<svg viewBox="0 0 100 100" fill="${cs[i]}">${SH[o]}</svg>`,ok:o===k,l:noArt(o)})),yes:`¡Sí! Es ${k}.`}},
+ contar(){const x=rnd(CNT),n=ri(1,5);const s=new Set([n]);while(s.size<4)s.add(ri(1,5));const fem=['manzanas','estrellas','pelotas','flores'].includes(x[1]);const q=`¿${fem?'Cuántas':'Cuántos'} ${x[1]} hay?`;return{key:'n'+x[0]+n,q,vis:x[0].repeat(n),opts:shuffle([...s]).map(o=>({t:String(o),num:1,ok:o===n})),yes:`¡Sí! Hay ${n}.`}},
+ frutas(){const x=rnd(FR);return{key:'r'+x.e,q:`¿Dónde está ${x.n}?`,vis:'',opts:shuffle([x,...pick(3,FR.filter(o=>o!==x))]).map(o=>({t:o.e,ok:o===x})),yes:`¡Sí! Es ${x.n}.`}},
+ tamanos(){const p=rnd(SIZE),big=Math.random()<.6;return{key:'t'+p[0]+big,q:big?'¿Cuál es más grande?':'¿Cuál es más chiquito?',vis:'',opts:shuffle([{t:p[0],ok:big},{t:p[2],ok:!big}]),yes:big?`¡Sí! ${p[1][0].toUpperCase()+p[1].slice(1)} es más grande.`:`¡Sí! ${p[3][0].toUpperCase()+p[3].slice(1)} es más chiquito.`}}
+};
+const KEYS=Object.keys(G);
+const seen=new Set();
+function makeQ(cat){for(let n=0;n<30;n++){const q=G[cat==='mezcla'?rnd(KEYS):cat]();if(!seen.has(q.key)){seen.add(q.key);if(seen.size>120)seen.clear();return q}}return G[cat==='mezcla'?rnd(KEYS):cat]()}
+
+/* ---------- Voz ---------- */
+const canSay='speechSynthesis' in window;let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/es[-_](AR|US|MX|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
+if(canSay){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function say(t){if(!canSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?.lang||'es-AR';if(voice)u.voice=voice;u.rate=.9;u.pitch=1.15;
+  u.onstart=()=>$('say').classList.add('on');u.onend=u.onerror=()=>$('say').classList.remove('on');speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{canSay&&speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- Estado ---------- */
+let S={stars:0};try{Object.assign(S,JSON.parse(localStorage.getItem('peques')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('peques',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const show=id=>{for(const s of ['home','game','end'])$(s).hidden=s!==id;scrollTo(0,0)};
+let R=null;
+
+function home(){hush();
+  $('tiles').innerHTML=CATS.map(([id,n,p,big])=>`<button class="tile${big?' big':''}" data-c="${id}"><span class="pic">${p}</span><b>${n}</b></button>`).join('');
+  $('hStars').textContent=S.stars?`Llevás ${S.stars} estrellas ⭐`:'';
+  show('home')}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)start(b.dataset.c)});
+
+function start(cat){R={cat,i:0,first:0,tries:0,q:null,done:false};show('game');ask()}
+function ask(){
+  const q=R.q=makeQ(R.cat);R.done=false;R.tries=0;
+  $('vis').textContent=q.vis;$('q').textContent=q.q;
+  const g=$('grid');g.className='grid';g.replaceChildren();
+  q.opts.forEach((o,k)=>{const b=document.createElement('button');b.className='op'+(o.num?' num':'');b.style.animationDelay=k*.07+'s';
+    if(o.h)b.innerHTML=o.h;else b.textContent=o.t;b.setAttribute('aria-label',o.l||o.t);b.onclick=()=>tap(b,o.ok);g.append(b)});
+  $('yay').hidden=true;$('next').hidden=true;dots();
+  say(q.qq||q.q);
+}
+function dots(){$('dots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<R.i?'ok':k===R.i?'now':''}">${k<R.i?'⭐':''}</i>`).join('')}
+const YES=['¡Muy bien!','¡Genial!','¡Bravo!','¡Lo lograste!','¡Excelente!'];
+function tap(b,ok){
+  if(R.done)return;
+  if(!ok){R.tries++;b.classList.add('no');say('¡Casi! Probá otra vez.');return}
+  R.done=true;if(R.tries===0)R.first++;
+  b.classList.add('yes');$('grid').classList.add('done');
+  const y=rnd(YES);$('yay').textContent=y;$('yay').hidden=false;say(y+' '+R.q.yes);
+  $('next').hidden=false;$('next').textContent=R.i===N-1?'¡Ver mis estrellas!':'Siguiente →';
+  $('next').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('say').onclick=()=>R&&say(R.q.qq||R.q.q);
+$('next').onclick=()=>{R.i++;if(R.i>=N)end();else ask()};
+$('quit').onclick=home;
+
+function end(){
+  const st=R.first>=N-1?3:R.first>=N/2?2:1;S.stars+=st;save();dots();
+  $('eStars').innerHTML=Array.from({length:st},(_,k)=>`<span style="animation-delay:${k*.2}s">⭐</span>`).join('');
+  $('eT').textContent=st===3?'¡Increíble!':'¡Muy bien!';
+  show('end');say(`${$('eT').textContent} Ganaste ${st} ${st>1?'estrellas':'estrella'}.`);
+}
+$('again').onclick=()=>start(R.cat);$('home2').onclick=home;
+
+/* ---------- Instalación ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  try{navigator.serviceWorker.register('../sw.js').then(()=>{if(!standalone){$('inst').hidden=false;$('inst').innerHTML=ios?'<b>Para jugar sin internet:</b> tocá Compartir y después «Agregar a inicio».':'<b>Para jugar sin internet:</b> en el menú del navegador elegí «Instalar app».'}}).catch(()=>{})}catch(e){}
+}
+home();
+}
+</script>
+</body>
+</html>
