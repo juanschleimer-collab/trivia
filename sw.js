@@ -1,5 +1,5 @@
-const V='trivia-976733a5';
-const FILES=['./','apple-touch-icon.png','assets/index-BGcxd7es.js','assets/index-VV_TdSYA.css','assets/nunito-latin-600-normal-Br8yIETf.woff2','assets/nunito-latin-800-normal-Dz8SOQK_.woff2','assets/nunito-latin-900-normal-BVB1fGs6.woff2','icon-192.png','icon-512.png','index.html','manifest.webmanifest'];
+const V='trivia-57e1cd0e';
+const FILES=['./','apple-touch-icon.png','assets/index-D-Z7JXX3.css','assets/index-bfy5H6fr.js','assets/nunito-latin-600-normal-Br8yIETf.woff2','assets/nunito-latin-800-normal-Dz8SOQK_.woff2','assets/nunito-latin-900-normal-BVB1fGs6.woff2','icon-192.png','icon-512.png','index.html','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
