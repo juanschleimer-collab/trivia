@@ -1,6 +1,6 @@
-const V='trivia-0751467c';
-const FILES=['./','apple-touch-icon.png','assets/index-BN-9b1JA.css','assets/index-oI9htI3N.js','assets/nunito-latin-600-normal-Br8yIETf.woff2','assets/nunito-latin-800-normal-Dz8SOQK_.woff2','assets/nunito-latin-900-normal-BVB1fGs6.woff2','icon-192.png','icon-512.png','index.html','manifest.webmanifest'];
-const IMGS=['img/p0-7e6cf9be.bin','img/p1-749a04a8.bin'];
+const V='trivia-32fc8096';
+const FILES=['./','apple-touch-icon.png','assets/index-BN-9b1JA.css','assets/index-CiJg9qfF.js','assets/nunito-latin-600-normal-Br8yIETf.woff2','assets/nunito-latin-800-normal-Dz8SOQK_.woff2','assets/nunito-latin-900-normal-BVB1fGs6.woff2','icon-192.png','icon-512.png','index.html','manifest.webmanifest'];
+const IMGS=['img/p0-7e6cf9be.webp','img/p1-749a04a8.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES).then(()=>Promise.allSettled(IMGS.map(u=>caches.match(u).then(r=>r?c.put(u,r):c.add(u)))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
